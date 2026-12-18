@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="world_wide_web">
+  <defs>
+    <pattern id="grain_world_wide_web" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.7" fill="#1B1815" fill-opacity="0.06"/>
+    </pattern>
+    <clipPath id="clip_world_wide_web">
+      <rect x="0" y="0" width="320" height="240"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip_world_wide_web)">
+    <rect x="0" y="0" width="320" height="240" fill="#DCE7EE"/>
+    <rect x="0" y="0" width="320" height="240" fill="url(#grain_world_wide_web)"/>
+    
+    <!-- CERN Office Window Overlooking Swiss Alps (1989) -->
+    <rect x="0" y="0" width="320" height="168" fill="#EDE0C4"/>
+    <rect x="176" y="16" width="126" height="106" fill="#DCE7EE" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <polygon points="178,120 216,58 252,120" fill="#537BA3" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <polygon points="228,120 268,48 300,120" fill="#1E3A5F" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <polygon points="205,76 216,58 227,76" fill="#FDF8EC"/>
+    <polygon points="256,68 268,48 279,68" fill="#FDF8EC"/>
+    <!-- Modern Desk -->
+    <rect x="0" y="168" width="320" height="72" fill="#D8C49E" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Authentic 1989 Black Cube NeXT Workstation Monitor -->
+    <g transform="translate(36,52)">
+      <!-- Monitor Chassis -->
+      <rect x="0" y="0" width="136" height="108" rx="5" fill="#2A3036" stroke="#1B1815" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="12" y="12" width="112" height="82" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Hypertext Browser UI Wireframe (Zero Text, Clear Linked Document Nodes) -->
+      <rect x="12" y="12" width="112" height="14" fill="#1E3A5F"/>
+      <rect x="20" y="34" width="52" height="8" fill="#C84630"/>
+      <path d="M20 50 H92 M20 60 H110 M20 70 H84 M20 80 H64" stroke="#5B6770" stroke-width="2.5"/>
+      <line x1="20" y1="82" x2="64" y2="82" stroke="#1E3A5F" stroke-width="2"/>
+      <!-- Stand & Keyboard -->
+      <polygon points="48,108 88,108 98,124 38,124" fill="#1B1815"/>
+      <polygon points="10,132 132,132 142,150 0,150" fill="#2A3036" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M16 140 H124" stroke="#9AA1A8" stroke-width="3" stroke-dasharray="7 4"/>
+    </g>
+    <!-- Iconic Black NeXT Cube Tower & Global Hypertext Node Accent -->
+    <rect x="192" y="124" width="66" height="66" rx="3" fill="#1B1815" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="202" y="136" width="46" height="6" fill="#5B6770"/>
+    <!-- Global Network Symbol Floating Cleanly Top Right -->
+    <g transform="translate(268,162)">
+      <circle cx="0" cy="0" r="24" fill="#D99B26" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="0" cy="0" rx="11" ry="24" fill="none" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+      <line x1="-24" y1="0" x2="24" y2="0" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    
+  </g>
+</svg>

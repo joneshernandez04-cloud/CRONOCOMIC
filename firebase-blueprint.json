@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe comic player preferences stored privately per authenticated user without PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "description": "Display nickname chosen for the comic card table."
+        },
+        "avatarId": {
+          "type": "string",
+          "enum": ["explorer", "inventor", "artist", "scientist", "chrononaut", "detective"],
+          "description": "Comic avatar preset identifier."
+        },
+        "gamesPlayed": {
+          "type": "integer",
+          "description": "Total completed matches recorded for this profile."
+        },
+        "gamesWon": {
+          "type": "integer",
+          "description": "Total victories recorded for this profile."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "nickname", "avatarId", "gamesPlayed", "gamesWon", "createdAt", "updatedAt"]
+    },
+    "RoomRecord": {
+      "title": "RoomRecord",
+      "description": "Public room metadata synced for signed-in players. Never stores player hands or hidden years.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[A-Z0-9]{6}$",
+          "description": "6-character invitation room code."
+        },
+        "hostUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase UID of the room creator."
+        },
+        "hostNickname": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "description": "Comic nickname of the room host."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["LOBBY", "PLAYING", "TIEBREAKER", "FINISHED"],
+          "description": "Current lifecycle phase of the room."
+        },
+        "playerCount": {
+          "type": "integer",
+          "description": "Current number of seated players (1 to 6)."
+        },
+        "roundNumber": {
+          "type": "integer",
+          "description": "Current match round number."
+        },
+        "winnerNickname": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24,
+          "description": "Winner nickname once finished, empty string otherwise."
+        },
+        "participantUids": {
+          "type": "array",
+          "description": "Bounded list (1-6) of authenticated participant UIDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "roomCode",
+        "hostUid",
+        "hostNickname",
+        "status",
+        "playerCount",
+        "roundNumber",
+        "winnerNickname",
+        "participantUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchHistory": {
+      "title": "MatchHistory",
+      "description": "Immutable completed match summary recorded for an authenticated participant.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique identifier for this completed match record."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase UID of the player who owns this history record."
+        },
+        "roomCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[A-Z0-9]{6}$",
+          "description": "Room code where the match took place."
+        },
+        "winnerNickname": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "description": "Nickname of the match winner."
+        },
+        "playerCount": {
+          "type": "integer",
+          "description": "Number of players in the match (2-6)."
+        },
+        "roundsPlayed": {
+          "type": "integer",
+          "description": "Total rounds completed."
+        },
+        "timelineCount": {
+          "type": "integer",
+          "description": "Total revealed cards on the final timeline."
+        },
+        "hadTiebreaker": {
+          "type": "boolean",
+          "description": "Whether the match went to an official tiebreaker."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "matchId",
+        "ownerUid",
+        "roomCode",
+        "winnerNickname",
+        "playerCount",
+        "roundsPlayed",
+        "timelineCount",
+        "hadTiebreaker",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only comic profile preferences and stats."
+    },
+    "/rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/RoomRecord" },
+      "description": "Public-safe room directory records for signed-in hosts and participants (no hidden card dates)."
+    },
+    "/matchHistory/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchHistory" },
+      "description": "Owner-scoped immutable completed match archives."
+    }
+  }
+}

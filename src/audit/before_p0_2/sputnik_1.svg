@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="sputnik_1">
+  <defs>
+    <pattern id="grain_sputnik_1" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.7" fill="#1B1815" fill-opacity="0.06"/>
+    </pattern>
+    <clipPath id="clip_sputnik_1">
+      <rect x="0" y="0" width="320" height="240"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip_sputnik_1)">
+    <rect x="0" y="0" width="320" height="240" fill="#112238"/>
+    <rect x="0" y="0" width="320" height="240" fill="url(#grain_sputnik_1)"/>
+    
+    <!-- Crisp Starfield -->
+    <circle cx="34" cy="28" r="1.8" fill="#FDF8EC"/><circle cx="86" cy="46" r="1.8" fill="#FDF8EC"/><circle cx="142" cy="24" r="1.8" fill="#FDF8EC"/><circle cx="214" cy="34" r="1.8" fill="#FDF8EC"/><circle cx="278" cy="22" r="1.8" fill="#FDF8EC"/><circle cx="292" cy="78" r="1.8" fill="#FDF8EC"/><circle cx="46" cy="98" r="1.8" fill="#FDF8EC"/><circle cx="244" cy="114" r="1.8" fill="#FDF8EC"/>
+    <!-- Curved Sunlit Horizon Limb of Earth -->
+    <path d="M-20 240 Q160 144 340 240 Z" fill="#1E3A5F" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M-20 240 Q160 156 340 240 Z" fill="#335C85"/>
+    <path d="M44 218 Q106 190 172 204 Q142 232 62 240 Z" fill="#628F7C" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M-20 232 Q160 138 340 232" fill="none" stroke="#DCE7EE" stroke-width="4"/>
+    <!-- Sputnik 1 Satellite with 4 Swept-Back Whip Antennas (1957) -->
+    <g transform="translate(132,96)">
+      <!-- Radio Pulse Arcs -->
+      <path d="M-54 -22 A48 48 0 0 0 -54 22 M-70 -32 A64 64 0 0 0 -70 32" fill="none" stroke="#E9BE5B" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- 4 Swept Whip Antennas -->
+      <line x1="20" y1="-20" x2="152" y2="-62" stroke="#FDF8EC" stroke-width="3"/>
+      <line x1="26" y1="-8" x2="162" y2="-16" stroke="#FDF8EC" stroke-width="3"/>
+      <line x1="26" y1="8" x2="158" y2="28" stroke="#FDF8EC" stroke-width="3"/>
+      <line x1="18" y1="20" x2="138" y2="64" stroke="#FDF8EC" stroke-width="3"/>
+      <!-- Polished Aluminum Sphere -->
+      <circle cx="0" cy="0" r="34" fill="#DCE7EE" stroke="#1B1815" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-24 24 A34 34 0 0 0 34 0 A30 30 0 0 1 -24 24 Z" fill="#9AA1A8"/>
+      <path d="M-34 0 H34" stroke="#1B1815" stroke-width="2"/>
+      <circle cx="-12" cy="-12" r="7" fill="#FDF8EC"/>
+    </g>
+    
+  </g>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" width="1440" height="810" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <pattern id="risoFelt" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.1" fill="#0B1826" fill-opacity="0.28"/>
+      <circle cx="10" cy="10" r="0.9" fill="#537BA3" fill-opacity="0.14"/>
+    </pattern>
+    <radialGradient id="tableLight" cx="50%" cy="46%" r="60%">
+      <stop offset="0%" stop-color="#23446A" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0B1826" stop-opacity="0.58"/>
+    </radialGradient>
+  </defs>
+  <!-- Surrounding Studio Warm Desk Background -->
+  <rect x="0" y="0" width="1440" height="810" fill="#2A1C12"/>
+  <!-- Outer Sculpted Walnut Tabletop Perspective Frame -->
+  <polygon points="72,22 1368,22 1432,796 8,796" fill="#6E4629" stroke="#1B1815" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Woodgrain Ligne Claire Lines on Frame -->
+  <g stroke="#472B17" stroke-width="2" stroke-opacity="0.65">
+    <line x1="120" y1="36" x2="1320" y2="36"/>
+    <line x1="88" y1="774" x2="1352" y2="774"/>
+    <line x1="36" y1="180" x2="22" y2="660"/>
+    <line x1="1404" y1="180" x2="1418" y2="660"/>
+  </g>
+  <!-- Hammered Brass Corner Plates -->
+  <polygon points="72,22 162,22 146,56 96,56 76,120 46,120" fill="#D99B26" stroke="#1B1815" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="1368,22 1278,22 1294,56 1344,56 1364,120 1394,120" fill="#D99B26" stroke="#1B1815" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="8,796 112,796 124,756 64,756 50,694 18,694" fill="#D99B26" stroke="#1B1815" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="1432,796 1328,796 1316,756 1376,756 1390,694 1422,694" fill="#D99B26" stroke="#1B1815" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Inner Recessed Prussian Blue Editorial Felt Playing Surface -->
+  <polygon points="116,66 1324,66 1374,748 66,748" fill="#162B42" stroke="#1B1815" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="116,66 1324,66 1374,748 66,748" fill="url(#risoFelt)"/>
+  <polygon points="116,66 1324,66 1374,748 66,748" fill="url(#tableLight)"/>
+  <!-- Subtle Cream Editorial Inlay Border -->
+  <polygon points="138,86 1302,86 1348,728 92,728" fill="none" stroke="#E8D5B0" stroke-width="2" stroke-opacity="0.24"/>
+  <!-- Subtle Compass Rose Center Table Emblem (Low-Contrast, Never Distracts From Cards) -->
+  <g transform="translate(720,405)" opacity="0.11" stroke="#F5ECD7" fill="none">
+    <circle cx="0" cy="0" r="142" stroke-width="2"/>
+    <circle cx="0" cy="0" r="118" stroke-width="1.5" stroke-dasharray="8 8"/>
+    <polygon points="0,-136 16,-16 136,0 16,16 0,136 -16,16 -136,0 -16,-16" stroke-width="2"/>
+  </g>
+</svg>

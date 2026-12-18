@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="arpanet_mensaje">
+  <defs>
+    <pattern id="grain_arpanet_mensaje" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.7" fill="#1B1815" fill-opacity="0.06"/>
+    </pattern>
+    <clipPath id="clip_arpanet_mensaje">
+      <rect x="0" y="0" width="320" height="240"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip_arpanet_mensaje)">
+    <rect x="0" y="0" width="320" height="240" fill="#EDE0C4"/>
+    <rect x="0" y="0" width="320" height="240" fill="url(#grain_arpanet_mensaje)"/>
+    
+    <!-- 1969 UCLA Computer Room Floor & Acoustic Wall -->
+    <rect x="0" y="0" width="320" height="176" fill="#E8D5B0"/>
+    <rect x="0" y="176" width="320" height="64" fill="#B79F7D" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Honeywell DDP-516 IMP Mainframe Cabinet (Prussian Blue & Cream) -->
+    <g transform="translate(24,26)">
+      <rect x="0" y="0" width="128" height="164" rx="4" fill="#1E3A5F" stroke="#1B1815" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="10" y="12" width="108" height="44" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Neat Banks of Indicator Lights & Toggle Switches -->
+      <circle cx="20" cy="26" r="3.5" fill="#C84630" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="18" y="38" width="4" height="10" fill="#1B1815"/><circle cx="34" cy="26" r="3.5" fill="#D99B26" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="32" y="38" width="4" height="10" fill="#1B1815"/><circle cx="48" cy="26" r="3.5" fill="#C84630" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="46" y="38" width="4" height="10" fill="#1B1815"/><circle cx="62" cy="26" r="3.5" fill="#D99B26" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="60" y="38" width="4" height="10" fill="#1B1815"/><circle cx="76" cy="26" r="3.5" fill="#C84630" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="74" y="38" width="4" height="10" fill="#1B1815"/><circle cx="90" cy="26" r="3.5" fill="#D99B26" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="88" y="38" width="4" height="10" fill="#1B1815"/><circle cx="104" cy="26" r="3.5" fill="#C84630" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="102" y="38" width="4" height="10" fill="#1B1815"/>
+      <!-- Dual Magnetic Tape Reels -->
+      <rect x="10" y="64" width="108" height="58" fill="#DCE7EE" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="40" cy="93" r="19" fill="#5B6770" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="40" cy="93" r="6" fill="#FDF8EC"/>
+      <circle cx="88" cy="93" r="19" fill="#5B6770" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="88" cy="93" r="6" fill="#FDF8EC"/>
+      <!-- Lower Ventilation Louvers -->
+      <path d="M18 134 H110 M18 142 H110 M18 150 H110" stroke="#537BA3" stroke-width="2.5"/>
+    </g>
+    <!-- Data Cable Linking IMP to Mechanical Teletype Terminal -->
+    <path d="M152 152 C174 152 176 186 198 184" fill="none" stroke="#C84630" stroke-width="4"/>
+    <!-- Teletype Terminal with Continuous Paper Roll -->
+    <g transform="translate(184,92)">
+      <rect x="10" y="34" width="102" height="72" rx="4" fill="#D8C49E" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <polygon points="10,66 112,66 122,94 0,94" fill="#9AA1A8" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Paper Roll Rising with Geometric Data Lines -->
+      <path d="M26 38 L30 -4 L92 -4 L96 38 Z" fill="#FDF8EC" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M38 10 H82 M38 20 H70 M38 30 H62" stroke="#1E3A5F" stroke-width="2.5"/>
+      <!-- Keyboard Rows -->
+      <path d="M16 74 H104 M12 82 H108" stroke="#1B1815" stroke-width="4" stroke-dasharray="6 4"/>
+    </g>
+    
+  </g>
+</svg>

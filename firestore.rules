@@ -1,0 +1,190 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[A-Z0-9]{6}$');
+    }
+
+    function isValidAvatarId(avatarId) {
+      return avatarId in ['explorer', 'inventor', 'artist', 'scientist', 'chrononaut', 'detective'];
+    }
+
+    function isValidRoomStatus(status) {
+      return status in ['LOBBY', 'PLAYING', 'TIEBREAKER', 'FINISHED'];
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'nickname', 'avatarId', 'gamesPlayed', 'gamesWon', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'nickname', 'avatarId', 'gamesPlayed', 'gamesWon', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.nickname is string && data.nickname.size() >= 2 && data.nickname.size() <= 24
+        && data.avatarId is string && isValidAvatarId(data.avatarId)
+        && data.gamesPlayed is int && data.gamesPlayed >= 0 && data.gamesPlayed <= 100000
+        && data.gamesWon is int && data.gamesWon >= 0 && data.gamesWon <= data.gamesPlayed
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRoomRecord(data) {
+      return data.keys().hasAll([
+          'roomCode', 'hostUid', 'hostNickname', 'status', 'playerCount',
+          'roundNumber', 'winnerNickname', 'participantUids', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'roomCode', 'hostUid', 'hostNickname', 'status', 'playerCount',
+          'roundNumber', 'winnerNickname', 'participantUids', 'createdAt', 'updatedAt'
+        ])
+        && isValidRoomCode(data.roomCode)
+        && isValidId(data.hostUid)
+        && data.hostNickname is string && data.hostNickname.size() >= 2 && data.hostNickname.size() <= 24
+        && data.status is string && isValidRoomStatus(data.status)
+        && data.playerCount is int && data.playerCount >= 1 && data.playerCount <= 6
+        && data.roundNumber is int && data.roundNumber >= 0 && data.roundNumber <= 100
+        && data.winnerNickname is string && data.winnerNickname.size() <= 24
+        && data.participantUids is list
+        && data.participantUids.size() >= 1 && data.participantUids.size() <= 6
+        && data.participantUids[0] is string
+        && data.hostUid in data.participantUids
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMatchHistory(data) {
+      return data.keys().hasAll([
+          'matchId', 'ownerUid', 'roomCode', 'winnerNickname', 'playerCount',
+          'roundsPlayed', 'timelineCount', 'hadTiebreaker', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'matchId', 'ownerUid', 'roomCode', 'winnerNickname', 'playerCount',
+          'roundsPlayed', 'timelineCount', 'hadTiebreaker', 'createdAt'
+        ])
+        && isValidId(data.matchId)
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && isValidRoomCode(data.roomCode)
+        && data.winnerNickname is string && data.winnerNickname.size() >= 2 && data.winnerNickname.size() <= 24
+        && data.playerCount is int && data.playerCount >= 2 && data.playerCount <= 6
+        && data.roundsPlayed is int && data.roundsPlayed >= 1 && data.roundsPlayed <= 100
+        && data.timelineCount is int && data.timelineCount >= 1 && data.timelineCount <= 40
+        && data.hadTiebreaker is bool
+        && data.createdAt is timestamp;
+    }
+
+    // Collection: /users/{userId}
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().gamesPlayed == 0
+        && incoming().gamesWon == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'avatarId', 'gamesPlayed', 'gamesWon', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Collection: /rooms/{roomCode}
+    match /rooms/{roomCode} {
+      allow get: if isSignedIn()
+        && isValidRoomCode(roomCode)
+        && (existing().hostUid == request.auth.uid || request.auth.uid in existing().participantUids);
+      allow list: if isSignedIn()
+        && (resource.data.hostUid == request.auth.uid || request.auth.uid in resource.data.participantUids);
+      allow create: if isVerifiedUser()
+        && isValidRoomCode(roomCode)
+        && isValidRoomRecord(incoming())
+        && incoming().roomCode == roomCode
+        && incoming().hostUid == request.auth.uid
+        && incoming().status == 'LOBBY'
+        && incoming().roundNumber == 0
+        && incoming().winnerNickname == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidRoomCode(roomCode)
+        && isValidRoomRecord(incoming())
+        && existing().status != 'FINISHED'
+        && incoming().roomCode == existing().roomCode
+        && incoming().hostUid == existing().hostUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Host updates room lifecycle state
+          (existing().hostUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'playerCount', 'roundNumber', 'winnerNickname', 'participantUids', 'updatedAt'
+            ]))
+          ||
+          // Action: Signed-in participant registers participation in LOBBY without dropping existing members
+          (existing().status == 'LOBBY'
+            && request.auth.uid in incoming().participantUids
+            && !(request.auth.uid in existing().participantUids)
+            && incoming().participantUids.hasAll(existing().participantUids)
+            && incoming().participantUids.size() == existing().participantUids.size() + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['participantUids', 'playerCount', 'updatedAt']))
+        );
+      allow delete: if isVerifiedUser()
+        && isValidRoomCode(roomCode)
+        && existing().hostUid == request.auth.uid
+        && existing().status == 'LOBBY';
+    }
+
+    // Collection: /matchHistory/{matchId}
+    match /matchHistory/{matchId} {
+      allow get: if isSignedIn()
+        && isValidId(matchId)
+        && existing().ownerUid == request.auth.uid;
+      allow list: if isSignedIn()
+        && resource.data.ownerUid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(matchId)
+        && isValidMatchHistory(incoming())
+        && incoming().matchId == matchId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser()
+        && isValidId(matchId)
+        && existing().ownerUid == request.auth.uid;
+    }
+  }
+}

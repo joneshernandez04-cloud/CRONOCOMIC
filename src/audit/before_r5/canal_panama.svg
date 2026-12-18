@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="canal_panama">
+  <defs>
+    <pattern id="grain_canal_panama" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.7" fill="#1B1815" fill-opacity="0.06"/>
+    </pattern>
+    <clipPath id="clip_canal_panama">
+      <rect x="0" y="0" width="320" height="240"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip_canal_panama)">
+    <rect x="0" y="0" width="320" height="240" fill="#DCE7EE"/>
+    <rect x="0" y="0" width="320" height="240" fill="url(#grain_canal_panama)"/>
+    
+    <path d="M30 38 H77.6 C82.69999999999999 38 82.69999999999999 29.5 72.5 29.5 C70.8 21 55.5 19.3 50.4 27.8 C41.9 24.4 33.4 31.2 35.1 38 Z" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Lush Tropical Panamanian Hills -->
+    <path d="M0 112 Q70 72 130 108 L130 144 L0 144 Z" fill="#3E6B5C" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M190 108 Q250 68 320 102 L320 144 L190 144 Z" fill="#3E6B5C" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Perspective Canal Water Channel -->
+    <polygon points="118,108 202,108 272,240 48,240" fill="#1E3A5F" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Massive Concrete Miraflores Lock Walls -->
+    <polygon points="0,118 118,108 62,240 0,240" fill="#D8C49E" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <polygon points="202,108 320,118 320,240 258,240" fill="#D8C49E" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Steel Miter Lock Gates -->
+    <polygon points="88,168 160,180 160,210 78,198" fill="#5B6770" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <polygon points="232,168 160,180 160,210 242,198" fill="#465058" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Electric Towing Mule Locomotive on Left Concrete Track -->
+    <g transform="translate(26,154)">
+      <rect x="0" y="10" width="44" height="22" rx="4" fill="#D99B26" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="10" y="2" width="24" height="12" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+      <line x1="44" y1="18" x2="112" y2="14" stroke="#1B1815" stroke-width="1.8"/>
+    </g>
+    <!-- Steamship SS Ancon transiting the Lock (1914) -->
+    <g transform="translate(114,88)">
+      <polygon points="16,58 76,58 84,84 8,84" fill="#C84630" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="22" y="34" width="48" height="24" fill="#FDF8EC" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="34" y="14" width="24" height="20" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="40" y="0" width="12" height="16" fill="#1B1815"/>
+      <rect x="40" y="5" width="12" height="4" fill="#D99B26"/>
+    </g>
+    
+  </g>
+</svg>

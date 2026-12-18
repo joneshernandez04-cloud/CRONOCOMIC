@@ -1,0 +1,529 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 896" width="1200" height="896" role="img" aria-label="Teoría de la relatividad especial — Reloj de luz y dilatación temporal">
+  <defs>
+    <!-- Prussian drafting board outer mat (full bleed) -->
+    <linearGradient id="boardMat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#294669"/>
+      <stop offset="50%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#13253D"/>
+    </linearGradient>
+    <!-- Editorial scientific parchment sheet -->
+    <radialGradient id="paperSheet" cx="48%" cy="44%" r="65%">
+      <stop offset="0%" stop-color="#FDF8EC"/>
+      <stop offset="62%" stop-color="#F5ECD7"/>
+      <stop offset="100%" stop-color="#E7D8B9"/>
+    </radialGradient>
+    <!-- Panel subtle recessed field -->
+    <linearGradient id="panelBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FAF4E6"/>
+      <stop offset="100%" stop-color="#F1E5CB"/>
+    </linearGradient>
+    <!-- Machined brass instrument gradient -->
+    <linearGradient id="brassH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F2D27C"/>
+      <stop offset="28%" stop-color="#D99B26"/>
+      <stop offset="72%" stop-color="#B87E18"/>
+      <stop offset="100%" stop-color="#7D510B"/>
+    </linearGradient>
+    <!-- Silvered optical glass mirror gradient -->
+    <linearGradient id="mirrorGlass" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#E8F1F5"/>
+      <stop offset="45%" stop-color="#BFD3DF"/>
+      <stop offset="75%" stop-color="#D9E8F0"/>
+      <stop offset="100%" stop-color="#90AFC2"/>
+    </linearGradient>
+    <!-- Warm luminous ochre photon pulse halo -->
+    <radialGradient id="photonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF5C4" stop-opacity="0.95"/>
+      <stop offset="42%" stop-color="#E9BE5B" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#D99B26" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Fine scientific millimeter drafting grid pattern -->
+    <pattern id="sciGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1E3A5F" stroke-width="0.65" stroke-opacity="0.11"/>
+      <path d="M 14 0 V 28 M 0 14 H 28" fill="none" stroke="#1E3A5F" stroke-width="0.4" stroke-opacity="0.06"/>
+    </pattern>
+    <!-- Subtle editorial paper grain -->
+    <pattern id="paperGrain" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="6" r="0.7" fill="#5A4632" fill-opacity="0.06"/>
+      <circle cx="16" cy="14" r="0.6" fill="#5A4632" fill-opacity="0.05"/>
+      <circle cx="10" cy="19" r="0.7" fill="#5A4632" fill-opacity="0.05"/>
+    </pattern>
+    <clipPath id="fullBleed">
+      <rect x="0" y="0" width="1200" height="896"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#fullBleed)">
+    <!-- 1. PRUSSIAN SCIENTIFIC DRAFTING BOARD BACKDROP (Full bleed) -->
+    <rect x="0" y="0" width="1200" height="896" fill="url(#boardMat)"/>
+    <!-- Subtle drafting board corner rulings -->
+    <g stroke="#FDF8EC" stroke-opacity="0.08" stroke-width="1">
+      <line x1="0" y1="14" x2="1200" y2="14"/>
+      <line x1="0" y1="882" x2="1200" y2="882"/>
+      <line x1="14" y1="0" x2="14" y2="896"/>
+      <line x1="1186" y1="0" x2="1186" y2="896"/>
+    </g>
+
+    <!-- 2. SCIENTIFIC EDITORIAL PARCHMENT SHEET (~92% frame dominance) -->
+    <rect x="36" y="34" width="1140" height="838" rx="4" fill="#0B1624" fill-opacity="0.42"/>
+    <rect x="26" y="24" width="1148" height="848" rx="3" fill="url(#paperSheet)" stroke="#1B1815" stroke-width="3.2"/>
+    <rect x="26" y="24" width="1148" height="848" fill="url(#paperGrain)"/>
+    <!-- Crisp engraved inner editorial frame with brass corner screws -->
+    <rect x="40" y="38" width="1120" height="820" fill="none" stroke="#1B1815" stroke-width="1.8"/>
+    <rect x="45" y="43" width="1110" height="810" fill="none" stroke="#9E6A14" stroke-width="0.9"/>
+    
+      <circle cx="33" cy="31" r="4.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.3"/>
+      <line x1="30" y1="29.5" x2="36" y2="32.5" stroke="#1B1815" stroke-width="1"/>
+    
+      <circle cx="1167" cy="31" r="4.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.3"/>
+      <line x1="1164" y1="29.5" x2="1170" y2="32.5" stroke="#1B1815" stroke-width="1"/>
+    
+      <circle cx="33" cy="865" r="4.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.3"/>
+      <line x1="30" y1="863.5" x2="36" y2="866.5" stroke="#1B1815" stroke-width="1"/>
+    
+      <circle cx="1167" cy="865" r="4.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.3"/>
+      <line x1="1164" y1="863.5" x2="1170" y2="866.5" stroke="#1B1815" stroke-width="1"/>
+    
+
+    <!-- =============================================================== -->
+    <!-- 3. PANEL A — REPOSO (x: 62..438, y: 60..718)                    -->
+    <!-- =============================================================== -->
+    <g>
+      <rect x="62" y="60" width="376" height="658" fill="url(#panelBg)" stroke="#1B1815" stroke-width="2.2"/>
+      <rect x="62" y="60" width="376" height="658" fill="url(#sciGrid)"/>
+      <!-- Panel A Header Banner: REPOSO -->
+      <g transform="translate(250, 92)">
+        <rect x="-112" y="-22" width="224" height="40" rx="2" fill="#1E3A5F" stroke="#1B1815" stroke-width="2.2"/>
+        <rect x="-107" y="-17" width="214" height="30" rx="1" fill="none" stroke="#E9BE5B" stroke-width="1" stroke-opacity="0.7"/>
+        <text x="0" y="7" text-anchor="middle" font-family="Liberation Serif, Georgia, serif" font-size="23" font-weight="700" letter-spacing="4" fill="#FDF8EC">REPOSO</text>
+      </g>
+
+      <!-- Subtle laboratory reference floor under clock A -->
+      <line x1="94" y1="609" x2="406" y2="609" stroke="#1B1815" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="104" y1="609" x2="98" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="124" y1="609" x2="118" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="144" y1="609" x2="138" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="164" y1="609" x2="158" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="184" y1="609" x2="178" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="204" y1="609" x2="198" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="224" y1="609" x2="218" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="244" y1="609" x2="238" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="264" y1="609" x2="258" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="284" y1="609" x2="278" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="304" y1="609" x2="298" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="324" y1="609" x2="318" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="344" y1="609" x2="338" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="364" y1="609" x2="358" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="384" y1="609" x2="378" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/><line x1="404" y1="609" x2="398" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.45"/>
+
+      <!-- Precision Light Clock Apparatus in Rest Frame -->
+      <g transform="translate(250,0)" opacity="1">
+    <!-- Subtle brass side calibration tie-rods (delicate physical optical bench frame) -->
+    <line x1="-55" y1="206" x2="-55" y2="576" stroke="#8C6B32" stroke-width="2.2" stroke-opacity="0.45" stroke-dasharray="none"/>
+    <line x1="55" y1="206" x2="55" y2="576" stroke="#8C6B32" stroke-width="2.2" stroke-opacity="0.45" stroke-dasharray="none"/>
+
+    <!-- UPPER MIRROR ASSEMBLY (Reflective surface facing DOWN at Y_TOP_SURF) -->
+    <g>
+      <!-- Top machined brass leveling screw & knurled knob -->
+      <rect x="-6" y="174" width="12" height="12" rx="1" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <rect x="-14" y="168" width="28" height="8" rx="2" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.8"/>
+      <line x1="-8" y1="168" x2="-8" y2="176" stroke="#1B1815" stroke-width="1"/>
+      <line x1="0" y1="168" x2="0" y2="176" stroke="#1B1815" stroke-width="1"/>
+      <line x1="8" y1="168" x2="8" y2="176" stroke="#1B1815" stroke-width="1"/>
+      <!-- Upper brass mounting bracket & backing plate -->
+      <path d="M -71 186 H 71 V 206 H -71 Z" fill="url(#brassH)" stroke="#1B1815" stroke-width="2.2"  stroke-linejoin="round"/>
+      <!-- Decorative brass end rivets & corner clamps -->
+      <circle cx="-59" cy="196" r="3.2" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3"/>
+      <circle cx="59" cy="196" r="3.2" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3"/>
+      <!-- Silvered optical glass mirror plate -->
+      <rect x="-63" y="206" width="126" height="12" fill="url(#mirrorGlass)" stroke="#1B1815" stroke-width="2" />
+      <!-- Diagonal mirror specular sheen lines -->
+      <line x1="-45" y1="207" x2="-55" y2="217" stroke="#FDF8EC" stroke-width="2.4" stroke-opacity="0.85"/>
+      <line x1="-35" y1="207" x2="-43" y2="217" stroke="#FDF8EC" stroke-width="1.3" stroke-opacity="0.7"/>
+      <line x1="39" y1="207" x2="29" y2="217" stroke="#FDF8EC" stroke-width="2" stroke-opacity="0.75"/>
+      <!-- Brass retention clips holding glass mirror -->
+      <rect x="-67" y="203" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <rect x="58" y="203" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      
+        <circle cx="0" cy="220" r="18" fill="url(#photonGlow)"/>
+        <polygon points="0,208 3.5,217 12,220 3.5,223 0,232 -3.5,223 -12,220 -3.5,217" fill="#FDF8EC" stroke="#C84630" stroke-width="1.2"/>
+      
+    </g>
+
+    <!-- LOWER MIRROR + EMITTER / PHOTORECEPTOR BASE ASSEMBLY (Reflective surface facing UP at Y_BOT_SURF) -->
+    <g>
+      <!-- Silvered optical glass mirror plate -->
+      <rect x="-63" y="564" width="126" height="12" fill="url(#mirrorGlass)" stroke="#1B1815" stroke-width="2" />
+      <line x1="-43" y1="565" x2="-53" y2="575" stroke="#FDF8EC" stroke-width="2.4" stroke-opacity="0.85"/>
+      <line x1="41" y1="565" x2="31" y2="575" stroke="#FDF8EC" stroke-width="2" stroke-opacity="0.75"/>
+      <!-- Lower heavy machined brass base housing -->
+      <path d="M -71 576 H 71 V 598 H -71 Z" fill="url(#brassH)" stroke="#1B1815" stroke-width="2.2"  stroke-linejoin="round"/>
+      <!-- Footed instrument sled/runners -->
+      <path d="M -63 598 L -69 608 H 69 L 63 598 Z" fill="#2A3E54" stroke="#1B1815" stroke-width="2"  stroke-linejoin="round"/>
+      <!-- Brass retention clips -->
+      <rect x="-67" y="562" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <rect x="58" y="562" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <!-- Collimated brass emitter & detector turret aperture at center -->
+      <rect x="-22" y="558" width="44" height="10" rx="2" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.7"/>
+      <circle cx="-10" cy="563" r="3.6" fill="#FCE48A" stroke="#1B1815" stroke-width="1.2"/>
+      <circle cx="10" cy="563" r="3.6" fill="#E9BE5B" stroke="#1B1815" stroke-width="1.2"/>
+      <!-- Brass rivets -->
+      <circle cx="-55" cy="587" r="3" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.2"/>
+      <circle cx="55" cy="587" r="3" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.2"/>
+      <circle cx="-10" cy="560" r="14" fill="url(#photonGlow)"/>
+      <circle cx="10" cy="560" r="14" fill="url(#photonGlow)"/>
+    </g>
+  </g>
+
+      <!-- Vertical Light Beam (Outbound UP at AX-7, Return DOWN at AX+7 — unmistakable vertical round trip!) -->
+      <g>
+        <!-- Soft golden optical aura -->
+        <line x1="240" y1="560" x2="240" y2="219" stroke="#E9BE5B" stroke-width="15" stroke-opacity="0.32" stroke-linecap="round"/>
+        <line x1="260" y1="219" x2="260" y2="560" stroke="#E9BE5B" stroke-width="15" stroke-opacity="0.32" stroke-linecap="round"/>
+        <!-- Crisp Ligne Claire inked beam cores -->
+        <line x1="240" y1="560" x2="240" y2="219" stroke="#1B1815" stroke-width="7.2" stroke-linecap="round"/>
+        <line x1="240" y1="560" x2="240" y2="219" stroke="#E9BE5B" stroke-width="4.4" stroke-linecap="round"/>
+        <line x1="260" y1="219" x2="260" y2="560" stroke="#1B1815" stroke-width="7.2" stroke-linecap="round"/>
+        <line x1="260" y1="219" x2="260" y2="560" stroke="#D99B26" stroke-width="4.4" stroke-linecap="round"/>
+        <!-- Reflection arc at top mirror -->
+        <path d="M 240 222 Q 250 216 260 222" fill="none" stroke="#FDF8EC" stroke-width="2.5"/>
+      </g>
+      <!-- Directional photon arrows (UP on left leg, DOWN on right leg) -->
+      <g transform="translate(240.0,439.4) rotate(-90.0)">
+    <path d="M -12 -8 L 10 0 L -12 8 L -6.5 0 Z" fill="#E9BE5B" stroke="#1B1815" stroke-width="1.7" stroke-linejoin="round"/>
+  </g>
+      <g transform="translate(260.0,439.4) rotate(90.0)">
+    <path d="M -12 -8 L 10 0 L -12 8 L -6.5 0 Z" fill="#D99B26" stroke="#1B1815" stroke-width="1.7" stroke-linejoin="round"/>
+  </g>
+
+      <!-- Label: c (speed of light beside vertical beam) -->
+      <g transform="translate(292, 394)">
+        <circle cx="0" cy="-6" r="19" fill="#FDF8EC" fill-opacity="0.92" stroke="#D99B26" stroke-width="1.8"/>
+        <text x="0" y="3" text-anchor="middle" font-family="Liberation Serif, Georgia, serif" font-style="italic" font-size="27" font-weight="700" fill="#1B1815">c</text>
+      </g>
+
+      <!-- Vertical Dimension Bracket (Left of Clock A) showing Proper Time Δτ -->
+      <g stroke="#1E3A5F" stroke-width="2" fill="none">
+        <line x1="126" y1="218" x2="174" y2="218" stroke-dasharray="5 4" stroke-opacity="0.7"/>
+        <line x1="126" y1="564" x2="174" y2="564" stroke-dasharray="5 4" stroke-opacity="0.7"/>
+        <line x1="136" y1="222" x2="136" y2="560"/>
+        <!-- Top & bottom precision calipers -->
+        <path d="M 130 229 L 136 220 L 142 229" stroke-linejoin="round"/>
+        <path d="M 130 553 L 136 562 L 142 553" stroke-linejoin="round"/>
+      </g>
+      <!-- Proper time Δτ medallion -->
+      <g transform="translate(114, 394)">
+        <rect x="-32" y="-22" width="64" height="40" rx="3" fill="#FDF8EC" stroke="#1E3A5F" stroke-width="2"/>
+        <text x="0" y="8" text-anchor="middle" font-family="Liberation Serif, Georgia, serif" font-size="28" font-weight="700" fill="#1E3A5F">Δτ</text>
+      </g>
+
+      </g>
+
+    <!-- Editorial Double-Rule Vertical Divider between Panel A and Panel B -->
+    <g>
+      <line x1="454" y1="60" x2="454" y2="718" stroke="#1B1815" stroke-width="2"/>
+      <line x1="460" y1="60" x2="460" y2="718" stroke="#D99B26" stroke-width="2.5"/>
+      <line x1="466" y1="60" x2="466" y2="718" stroke="#1B1815" stroke-width="2"/>
+      <!-- Center decorative brass diamond divider clasp -->
+      <polygon points="460,374 470,390 460,406 450,390" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.8"/>
+    </g>
+
+    <!-- =============================================================== -->
+    <!-- 4. PANEL B — MOVIMIENTO (x: 482..1138, y: 60..718)              -->
+    <!-- =============================================================== -->
+    <g>
+      <rect x="482" y="60" width="656" height="658" fill="url(#panelBg)" stroke="#1B1815" stroke-width="2.2"/>
+      <rect x="482" y="60" width="656" height="658" fill="url(#sciGrid)"/>
+
+      <!-- Panel B Header Banner: MOVIMIENTO -->
+      <g transform="translate(810, 92)">
+        <rect x="-152" y="-22" width="304" height="40" rx="2" fill="#1E3A5F" stroke="#1B1815" stroke-width="2.2"/>
+        <rect x="-147" y="-17" width="294" height="30" rx="1" fill="none" stroke="#E9BE5B" stroke-width="1" stroke-opacity="0.7"/>
+        <text x="0" y="7" text-anchor="middle" font-family="Liberation Serif, Georgia, serif" font-size="23" font-weight="700" letter-spacing="4" fill="#FDF8EC">MOVIMIENTO</text>
+      </g>
+
+      <!-- Horizontal Uniform-Motion Laboratory Track Rail (y = Y_BOT_SURF + 45) -->
+      <g>
+        <line x1="508" y1="609" x2="1114" y2="609" stroke="#1B1815" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="518" y1="609" x2="512" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="538" y1="609" x2="532" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="558" y1="609" x2="552" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="578" y1="609" x2="572" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="598" y1="609" x2="592" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="618" y1="609" x2="612" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="638" y1="609" x2="632" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="658" y1="609" x2="652" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="678" y1="609" x2="672" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="698" y1="609" x2="692" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="718" y1="609" x2="712" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="738" y1="609" x2="732" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="758" y1="609" x2="752" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="778" y1="609" x2="772" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="798" y1="609" x2="792" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="818" y1="609" x2="812" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="838" y1="609" x2="832" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="858" y1="609" x2="852" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="878" y1="609" x2="872" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="898" y1="609" x2="892" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="918" y1="609" x2="912" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="938" y1="609" x2="932" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="958" y1="609" x2="952" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="978" y1="609" x2="972" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="998" y1="609" x2="992" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="1018" y1="609" x2="1012" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="1038" y1="609" x2="1032" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="1058" y1="609" x2="1052" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="1078" y1="609" x2="1072" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/><line x1="1098" y1="609" x2="1092" y2="617" stroke="#1B1815" stroke-width="1.1" stroke-opacity="0.4"/>
+      </g>
+
+      <!-- Horizontal Velocity Vector v (Prussian Blue #1E3A5F bold editorial arrow above mirrors!) -->
+      <g>
+        <line x1="590" y1="138" x2="1014" y2="138" stroke="#1E3A5F" stroke-width="4.5" stroke-linecap="round"/>
+        <polygon points="1036,138 1004,126 1012,138 1004,150" fill="#1E3A5F" stroke="#1B1815" stroke-width="1.4" stroke-linejoin="round"/>
+        <!-- Velocity v medallion badge -->
+        <g transform="translate(815, 138)">
+          <circle cx="0" cy="0" r="19" fill="#FDF8EC" stroke="#1E3A5F" stroke-width="2.2"/>
+          <text x="0" y="7" text-anchor="middle" font-family="Liberation Serif, Georgia, serif" font-style="italic" font-size="26" font-weight="700" fill="#1E3A5F">v</text>
+        </g>
+      </g>
+
+      <!-- Geometric Right-Triangle Construction Guides (Height = Panel A height; Hypotenuse > Height!) -->
+      <g stroke="#1E3A5F" stroke-width="1.8" stroke-dasharray="6 5" stroke-opacity="0.65" fill="none">
+        <!-- Vertical height altitude dropped from reflection point BX2 -->
+        <line x1="815" y1="224" x2="815" y2="560"/>
+        <!-- Right-angle square marker at (BX2, Y_BOT_SURF) -->
+        <path d="M 799 560 V 544 H 815" stroke-dasharray="none" stroke-width="1.6"/>
+        <!-- Soft shaded right triangle illustrating Pythagoras: (c·Δt/2)² = (c·Δτ/2)² + (v·Δt/2)² -->
+        <polygon points="590,562 815,220 815,562" fill="#1E3A5F" fill-opacity="0.06" stroke="none"/>
+      </g>
+
+      <!-- THREE SUCCESSIVE POSITIONS OF THE SAME LIGHT CLOCK -->
+      <!-- Position 1 (t0, Emission — soft ghosted state) -->
+      <g transform="translate(590,0)" opacity="0.46">
+    <!-- Subtle brass side calibration tie-rods (delicate physical optical bench frame) -->
+    <line x1="-55" y1="206" x2="-55" y2="576" stroke="#8C6B32" stroke-width="2.2" stroke-opacity="0.35" stroke-dasharray="5 5"/>
+    <line x1="55" y1="206" x2="55" y2="576" stroke="#8C6B32" stroke-width="2.2" stroke-opacity="0.35" stroke-dasharray="5 5"/>
+
+    <!-- UPPER MIRROR ASSEMBLY (Reflective surface facing DOWN at Y_TOP_SURF) -->
+    <g>
+      <!-- Top machined brass leveling screw & knurled knob -->
+      <rect x="-6" y="174" width="12" height="12" rx="1" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <rect x="-14" y="168" width="28" height="8" rx="2" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.8"/>
+      <line x1="-8" y1="168" x2="-8" y2="176" stroke="#1B1815" stroke-width="1"/>
+      <line x1="0" y1="168" x2="0" y2="176" stroke="#1B1815" stroke-width="1"/>
+      <line x1="8" y1="168" x2="8" y2="176" stroke="#1B1815" stroke-width="1"/>
+      <!-- Upper brass mounting bracket & backing plate -->
+      <path d="M -71 186 H 71 V 206 H -71 Z" fill="url(#brassH)" stroke="#1B1815" stroke-width="2.2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+      <!-- Decorative brass end rivets & corner clamps -->
+      <circle cx="-59" cy="196" r="3.2" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3"/>
+      <circle cx="59" cy="196" r="3.2" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3"/>
+      <!-- Silvered optical glass mirror plate -->
+      <rect x="-63" y="206" width="126" height="12" fill="url(#mirrorGlass)" stroke="#1B1815" stroke-width="2" stroke-dasharray="6 4"/>
+      <!-- Diagonal mirror specular sheen lines -->
+      <line x1="-45" y1="207" x2="-55" y2="217" stroke="#FDF8EC" stroke-width="2.4" stroke-opacity="0.85"/>
+      <line x1="-35" y1="207" x2="-43" y2="217" stroke="#FDF8EC" stroke-width="1.3" stroke-opacity="0.7"/>
+      <line x1="39" y1="207" x2="29" y2="217" stroke="#FDF8EC" stroke-width="2" stroke-opacity="0.75"/>
+      <!-- Brass retention clips holding glass mirror -->
+      <rect x="-67" y="203" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <rect x="58" y="203" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      
+    </g>
+
+    <!-- LOWER MIRROR + EMITTER / PHOTORECEPTOR BASE ASSEMBLY (Reflective surface facing UP at Y_BOT_SURF) -->
+    <g>
+      <!-- Silvered optical glass mirror plate -->
+      <rect x="-63" y="564" width="126" height="12" fill="url(#mirrorGlass)" stroke="#1B1815" stroke-width="2" stroke-dasharray="6 4"/>
+      <line x1="-43" y1="565" x2="-53" y2="575" stroke="#FDF8EC" stroke-width="2.4" stroke-opacity="0.85"/>
+      <line x1="41" y1="565" x2="31" y2="575" stroke="#FDF8EC" stroke-width="2" stroke-opacity="0.75"/>
+      <!-- Lower heavy machined brass base housing -->
+      <path d="M -71 576 H 71 V 598 H -71 Z" fill="url(#brassH)" stroke="#1B1815" stroke-width="2.2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+      <!-- Footed instrument sled/runners -->
+      <path d="M -63 598 L -69 608 H 69 L 63 598 Z" fill="#2A3E54" stroke="#1B1815" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+      <!-- Brass retention clips -->
+      <rect x="-67" y="562" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <rect x="58" y="562" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <!-- Collimated brass emitter & detector turret aperture at center -->
+      <rect x="-22" y="558" width="44" height="10" rx="2" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.7"/>
+      <circle cx="-10" cy="563" r="3.6" fill="#FCE48A" stroke="#1B1815" stroke-width="1.2"/>
+      <circle cx="10" cy="563" r="3.6" fill="#1E3A5F" stroke="#1B1815" stroke-width="1.2"/>
+      <!-- Brass rivets -->
+      <circle cx="-55" cy="587" r="3" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.2"/>
+      <circle cx="55" cy="587" r="3" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.2"/>
+      <circle cx="-10" cy="560" r="14" fill="url(#photonGlow)"/>
+      
+    </g>
+  </g>
+      <!-- Position 2 (t1, Reflection at upper mirror — mid-transition state) -->
+      <g transform="translate(815,0)" opacity="0.72">
+    <!-- Subtle brass side calibration tie-rods (delicate physical optical bench frame) -->
+    <line x1="-55" y1="206" x2="-55" y2="576" stroke="#8C6B32" stroke-width="2.2" stroke-opacity="0.35" stroke-dasharray="5 5"/>
+    <line x1="55" y1="206" x2="55" y2="576" stroke="#8C6B32" stroke-width="2.2" stroke-opacity="0.35" stroke-dasharray="5 5"/>
+
+    <!-- UPPER MIRROR ASSEMBLY (Reflective surface facing DOWN at Y_TOP_SURF) -->
+    <g>
+      <!-- Top machined brass leveling screw & knurled knob -->
+      <rect x="-6" y="174" width="12" height="12" rx="1" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <rect x="-14" y="168" width="28" height="8" rx="2" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.8"/>
+      <line x1="-8" y1="168" x2="-8" y2="176" stroke="#1B1815" stroke-width="1"/>
+      <line x1="0" y1="168" x2="0" y2="176" stroke="#1B1815" stroke-width="1"/>
+      <line x1="8" y1="168" x2="8" y2="176" stroke="#1B1815" stroke-width="1"/>
+      <!-- Upper brass mounting bracket & backing plate -->
+      <path d="M -71 186 H 71 V 206 H -71 Z" fill="url(#brassH)" stroke="#1B1815" stroke-width="2.2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+      <!-- Decorative brass end rivets & corner clamps -->
+      <circle cx="-59" cy="196" r="3.2" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3"/>
+      <circle cx="59" cy="196" r="3.2" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3"/>
+      <!-- Silvered optical glass mirror plate -->
+      <rect x="-63" y="206" width="126" height="12" fill="url(#mirrorGlass)" stroke="#1B1815" stroke-width="2" stroke-dasharray="6 4"/>
+      <!-- Diagonal mirror specular sheen lines -->
+      <line x1="-45" y1="207" x2="-55" y2="217" stroke="#FDF8EC" stroke-width="2.4" stroke-opacity="0.85"/>
+      <line x1="-35" y1="207" x2="-43" y2="217" stroke="#FDF8EC" stroke-width="1.3" stroke-opacity="0.7"/>
+      <line x1="39" y1="207" x2="29" y2="217" stroke="#FDF8EC" stroke-width="2" stroke-opacity="0.75"/>
+      <!-- Brass retention clips holding glass mirror -->
+      <rect x="-67" y="203" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <rect x="58" y="203" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      
+        <circle cx="0" cy="220" r="18" fill="url(#photonGlow)"/>
+        <polygon points="0,208 3.5,217 12,220 3.5,223 0,232 -3.5,223 -12,220 -3.5,217" fill="#FDF8EC" stroke="#C84630" stroke-width="1.2"/>
+      
+    </g>
+
+    <!-- LOWER MIRROR + EMITTER / PHOTORECEPTOR BASE ASSEMBLY (Reflective surface facing UP at Y_BOT_SURF) -->
+    <g>
+      <!-- Silvered optical glass mirror plate -->
+      <rect x="-63" y="564" width="126" height="12" fill="url(#mirrorGlass)" stroke="#1B1815" stroke-width="2" stroke-dasharray="6 4"/>
+      <line x1="-43" y1="565" x2="-53" y2="575" stroke="#FDF8EC" stroke-width="2.4" stroke-opacity="0.85"/>
+      <line x1="41" y1="565" x2="31" y2="575" stroke="#FDF8EC" stroke-width="2" stroke-opacity="0.75"/>
+      <!-- Lower heavy machined brass base housing -->
+      <path d="M -71 576 H 71 V 598 H -71 Z" fill="url(#brassH)" stroke="#1B1815" stroke-width="2.2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+      <!-- Footed instrument sled/runners -->
+      <path d="M -63 598 L -69 608 H 69 L 63 598 Z" fill="#2A3E54" stroke="#1B1815" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+      <!-- Brass retention clips -->
+      <rect x="-67" y="562" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <rect x="58" y="562" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <!-- Collimated brass emitter & detector turret aperture at center -->
+      <rect x="-22" y="558" width="44" height="10" rx="2" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.7"/>
+      <circle cx="-10" cy="563" r="3.6" fill="#D99B26" stroke="#1B1815" stroke-width="1.2"/>
+      <circle cx="10" cy="563" r="3.6" fill="#1E3A5F" stroke="#1B1815" stroke-width="1.2"/>
+      <!-- Brass rivets -->
+      <circle cx="-55" cy="587" r="3" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.2"/>
+      <circle cx="55" cy="587" r="3" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.2"/>
+      
+      
+    </g>
+  </g>
+      <!-- Position 3 (t2, Reception at lower mirror — vivid final state) -->
+      <g transform="translate(1040,0)" opacity="1">
+    <!-- Subtle brass side calibration tie-rods (delicate physical optical bench frame) -->
+    <line x1="-55" y1="206" x2="-55" y2="576" stroke="#8C6B32" stroke-width="2.2" stroke-opacity="0.45" stroke-dasharray="none"/>
+    <line x1="55" y1="206" x2="55" y2="576" stroke="#8C6B32" stroke-width="2.2" stroke-opacity="0.45" stroke-dasharray="none"/>
+
+    <!-- UPPER MIRROR ASSEMBLY (Reflective surface facing DOWN at Y_TOP_SURF) -->
+    <g>
+      <!-- Top machined brass leveling screw & knurled knob -->
+      <rect x="-6" y="174" width="12" height="12" rx="1" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <rect x="-14" y="168" width="28" height="8" rx="2" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.8"/>
+      <line x1="-8" y1="168" x2="-8" y2="176" stroke="#1B1815" stroke-width="1"/>
+      <line x1="0" y1="168" x2="0" y2="176" stroke="#1B1815" stroke-width="1"/>
+      <line x1="8" y1="168" x2="8" y2="176" stroke="#1B1815" stroke-width="1"/>
+      <!-- Upper brass mounting bracket & backing plate -->
+      <path d="M -71 186 H 71 V 206 H -71 Z" fill="url(#brassH)" stroke="#1B1815" stroke-width="2.2"  stroke-linejoin="round"/>
+      <!-- Decorative brass end rivets & corner clamps -->
+      <circle cx="-59" cy="196" r="3.2" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3"/>
+      <circle cx="59" cy="196" r="3.2" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3"/>
+      <!-- Silvered optical glass mirror plate -->
+      <rect x="-63" y="206" width="126" height="12" fill="url(#mirrorGlass)" stroke="#1B1815" stroke-width="2" />
+      <!-- Diagonal mirror specular sheen lines -->
+      <line x1="-45" y1="207" x2="-55" y2="217" stroke="#FDF8EC" stroke-width="2.4" stroke-opacity="0.85"/>
+      <line x1="-35" y1="207" x2="-43" y2="217" stroke="#FDF8EC" stroke-width="1.3" stroke-opacity="0.7"/>
+      <line x1="39" y1="207" x2="29" y2="217" stroke="#FDF8EC" stroke-width="2" stroke-opacity="0.75"/>
+      <!-- Brass retention clips holding glass mirror -->
+      <rect x="-67" y="203" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <rect x="58" y="203" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      
+    </g>
+
+    <!-- LOWER MIRROR + EMITTER / PHOTORECEPTOR BASE ASSEMBLY (Reflective surface facing UP at Y_BOT_SURF) -->
+    <g>
+      <!-- Silvered optical glass mirror plate -->
+      <rect x="-63" y="564" width="126" height="12" fill="url(#mirrorGlass)" stroke="#1B1815" stroke-width="2" />
+      <line x1="-43" y1="565" x2="-53" y2="575" stroke="#FDF8EC" stroke-width="2.4" stroke-opacity="0.85"/>
+      <line x1="41" y1="565" x2="31" y2="575" stroke="#FDF8EC" stroke-width="2" stroke-opacity="0.75"/>
+      <!-- Lower heavy machined brass base housing -->
+      <path d="M -71 576 H 71 V 598 H -71 Z" fill="url(#brassH)" stroke="#1B1815" stroke-width="2.2"  stroke-linejoin="round"/>
+      <!-- Footed instrument sled/runners -->
+      <path d="M -63 598 L -69 608 H 69 L 63 598 Z" fill="#2A3E54" stroke="#1B1815" stroke-width="2"  stroke-linejoin="round"/>
+      <!-- Brass retention clips -->
+      <rect x="-67" y="562" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <rect x="58" y="562" width="9" height="17" rx="1.5" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.6"/>
+      <!-- Collimated brass emitter & detector turret aperture at center -->
+      <rect x="-22" y="558" width="44" height="10" rx="2" fill="url(#brassH)" stroke="#1B1815" stroke-width="1.7"/>
+      <circle cx="-10" cy="563" r="3.6" fill="#D99B26" stroke="#1B1815" stroke-width="1.2"/>
+      <circle cx="10" cy="563" r="3.6" fill="#E9BE5B" stroke="#1B1815" stroke-width="1.2"/>
+      <!-- Brass rivets -->
+      <circle cx="-55" cy="587" r="3" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.2"/>
+      <circle cx="55" cy="587" r="3" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.2"/>
+      
+      <circle cx="10" cy="560" r="14" fill="url(#photonGlow)"/>
+    </g>
+  </g>
+
+      <!-- DIAGONAL LIGHT PATH (Chevron: BX1,bot -> BX2,top -> BX3,bot — visibly MUCH LONGER than Panel A!) -->
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Outer golden beam halo -->
+        <polyline points="590,562 815,220 1040,562" stroke="#E9BE5B" stroke-width="18" stroke-opacity="0.34"/>
+        <!-- Crisp Ligne Claire dark sepia border -->
+        <polyline points="590,562 815,220 1040,562" stroke="#1B1815" stroke-width="8.5"/>
+        <!-- Vivid ochre-gold luminous core -->
+        <polyline points="590,562 815,220 1040,562" stroke="#E9BE5B" stroke-width="5.2"/>
+        <!-- Bright inner highlight thread -->
+        <polyline points="590,562 815,220 1040,562" stroke="#FFF7D6" stroke-width="1.6" stroke-opacity="0.85"/>
+      </g>
+
+      <!-- Crisp Directional Photon Arrows on BOTH diagonal legs -->
+      <g transform="translate(698.0,397.8) rotate(-56.7)">
+    <path d="M -12 -8 L 10 0 L -12 8 L -6.5 0 Z" fill="#E9BE5B" stroke="#1B1815" stroke-width="1.7" stroke-linejoin="round"/>
+  </g>
+      <g transform="translate(932.0,397.8) rotate(56.7)">
+    <path d="M -12 -8 L 10 0 L -12 8 L -6.5 0 Z" fill="#D99B26" stroke="#1B1815" stroke-width="1.7" stroke-linejoin="round"/>
+  </g>
+
+      <!-- Photon Reflection Sparkle at Apex (BX2, Y_TOP_SURF) -->
+      <g>
+        <circle cx="815" cy="220" r="16" fill="url(#photonGlow)"/>
+        <polygon points="815,207 818.5,217 828,220 818.5,223 815,233 811.5,223 802,220 811.5,217" fill="#FDF8EC" stroke="#C84630" stroke-width="1.4"/>
+      </g>
+
+      <!-- Emission & Reception Highlight Dots -->
+      <circle cx="590" cy="562" r="6.5" fill="#E9BE5B" stroke="#1B1815" stroke-width="2"/>
+      <circle cx="1040" cy="562" r="6.5" fill="#C84630" stroke="#1B1815" stroke-width="2"/>
+
+      <!-- Label: c (Same invariant speed of light along diagonal trajectory!) -->
+      <g transform="translate(672, 366)">
+        <circle cx="0" cy="-6" r="19" fill="#FDF8EC" fill-opacity="0.94" stroke="#D99B26" stroke-width="1.8"/>
+        <text x="0" y="3" text-anchor="middle" font-family="Liberation Serif, Georgia, serif" font-style="italic" font-size="27" font-weight="700" fill="#1B1815">c</text>
+      </g>
+      <g transform="translate(958, 366)">
+        <circle cx="0" cy="-6" r="19" fill="#FDF8EC" fill-opacity="0.94" stroke="#D99B26" stroke-width="1.8"/>
+        <text x="0" y="3" text-anchor="middle" font-family="Liberation Serif, Georgia, serif" font-style="italic" font-size="27" font-weight="700" fill="#1B1815">c</text>
+      </g>
+
+      <!-- Horizontal Displacement Bracket (Bottom of Panel B) showing Dilated Time Δt -->
+      <g stroke="#1E3A5F" stroke-width="2.2" fill="none">
+        <line x1="590" y1="620" x2="590" y2="660" stroke-dasharray="4 3"/>
+        <line x1="1040" y1="620" x2="1040" y2="660" stroke-dasharray="4 3"/>
+        <line x1="594" y1="646" x2="1036" y2="646"/>
+        <!-- Precision bracket arrows -->
+        <path d="M 604 640 L 593 646 L 604 652" stroke-linejoin="round"/>
+        <path d="M 1026 640 L 1037 646 L 1026 652" stroke-linejoin="round"/>
+      </g>
+      <!-- Dilated Time Δt medallion (clean, generous padding, mirrors Panel A Δτ!) -->
+      <g transform="translate(815, 646)">
+        <rect x="-44" y="-22" width="88" height="42" rx="3" fill="#FDF8EC" stroke="#C84630" stroke-width="2.2"/>
+        <text x="0" y="9" text-anchor="middle" font-family="Liberation Serif, Georgia, serif" font-size="29" font-weight="700" fill="#C84630">Δt</text>
+      </g>
+    </g>
+
+    <!-- =============================================================== -->
+    <!-- 5. BOTTOM SCIENTIFIC EQUATION CARTOUCHE (Exact Physics, 0 Dates!) -->
+    <!-- =============================================================== -->
+    <g transform="translate(62, 740)">
+      <rect x="0" y="0" width="1076" height="94" rx="2" fill="#FDF8EC" stroke="#1B1815" stroke-width="2.2"/>
+      <rect x="6" y="6" width="1064" height="82" fill="none" stroke="#9E6A14" stroke-width="1"/>
+
+      <!-- Left equation: Δt = γ Δτ -->
+      <g transform="translate(275, 58)" text-anchor="middle" font-family="Liberation Serif, Georgia, serif" fill="#1B1815">
+        <text x="0" y="0" font-size="38" font-weight="700" letter-spacing="1.5">
+          <tspan fill="#C84630">Δt</tspan>
+          <tspan fill="#1B1815"> = </tspan>
+          <tspan font-style="italic" fill="#1E3A5F">γ</tspan>
+          <tspan fill="#1E3A5F"> Δτ</tspan>
+        </text>
+      </g>
+
+      <!-- Ornamental vertical separator -->
+      <line x1="520" y1="18" x2="520" y2="76" stroke="#9E6A14" stroke-width="1.3" stroke-opacity="0.65"/>
+      <circle cx="520" cy="47" r="4" fill="#D99B26" stroke="#1B1815" stroke-width="1.2"/>
+
+      <!-- Right Lorentz factor equation: γ = 1 / √(1 − v²/c²) with precision-balanced radical -->
+      <g transform="translate(652, 0)" font-family="Liberation Serif, Georgia, serif" fill="#1B1815">
+        <text x="0" y="57" font-size="36" font-weight="700">
+          <tspan font-style="italic" fill="#1E3A5F">γ</tspan>
+          <tspan> =</tspan>
+        </text>
+        <!-- Numerator: 1 centered cleanly over fraction bar [66..244] -> x=155 -->
+        <text x="155" y="34" text-anchor="middle" font-size="28" font-weight="700">1</text>
+        <!-- Main fraction bar -->
+        <line x1="66" y1="43" x2="244" y2="43" stroke="#1B1815" stroke-width="2.3" stroke-linecap="round"/>
+        <!-- Crisp Vector Square-Root Radical √ covering 1 − v²/c² -->
+        <path d="M 70 68 L 76 65 L 84 79 L 96 50 L 238 50" fill="none" stroke="#1B1815" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <!-- Balanced radicand: 1 − v²/c² -->
+        <text x="104" y="76" font-size="27" font-weight="700">1</text>
+        <text x="126" y="76" font-size="27" font-weight="700">−</text>
+        <text x="154" y="76" font-size="27" font-style="italic" font-weight="700" fill="#1E3A5F">v</text>
+        <text x="169" y="64" font-size="16.5" font-weight="700" fill="#1E3A5F">2</text>
+        <text x="184" y="76" font-size="26" font-weight="700">/</text>
+        <text x="200" y="76" font-size="27" font-style="italic" font-weight="700" fill="#9E6A14">c</text>
+        <text x="215" y="64" font-size="16.5" font-weight="700" fill="#9E6A14">2</text>
+      </g>
+    </g>
+  </g>
+</svg>

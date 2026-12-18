@@ -1,0 +1,883 @@
+{
+  "release": "CRONOCOMIC 4.0 (v4.0.0)",
+  "generatedAt": "2026-12-18T14:10:35.356Z",
+  "summary": {
+    "totalCards": 72,
+    "frozenCards30": 36,
+    "expansionCards40": 36,
+    "jpgCount": 69,
+    "svgCount": 3,
+    "matchDeckSize": 55,
+    "excludedPerMatch": 17,
+    "orphanImagesCount": 0,
+    "unreferencedPublicSvgsCount": 0,
+    "descYearLeaks": [],
+    "galleryMasterDiffs": 0,
+    "productionBundleFiles": [
+      "index-CDoWCeL-.js"
+    ],
+    "productionLeaksCount": 0,
+    "monteCarlo1000": {
+      "matchesSimulated": 1000,
+      "uniqueSubsets": 1000,
+      "expectedPerCard": 763.89,
+      "observedMean": 763.89,
+      "observedMin": 725,
+      "observedMax": 800
+    }
+  },
+  "coreFiles": [
+    {
+      "path": "server/data/historicalCards.ts",
+      "bytes": 47614,
+      "sha256": "a29a958ee4e76be83e6ec871a63527703a1c6862824e1eaae733f8e85f5f8225"
+    },
+    {
+      "path": "server/engine/gameEngine.ts",
+      "bytes": 21353,
+      "sha256": "a37b2e0454afb194bb3817d78363d5cd5ab1ea4c27273f73016790d7e090926d"
+    },
+    {
+      "path": "server/roomManager.ts",
+      "bytes": 10302,
+      "sha256": "12dd64212820e1ec753970a1443a75e088bb0640643d335b1fc4cc8e325d6f2e"
+    },
+    {
+      "path": "server.ts",
+      "bytes": 12913,
+      "sha256": "3827acc48cae8ca9a81b991a2efc7c144e964212d704d846264da4c01eb0092b"
+    },
+    {
+      "path": "shared/types.ts",
+      "bytes": 3514,
+      "sha256": "c718762647959dc668288628172e4d3d47ee69f603a5c337571f19db276d3e1a"
+    },
+    {
+      "path": "src/App.tsx",
+      "bytes": 14596,
+      "sha256": "a785cee41ce40c3b1d596f831ec7bff742eda72aeb58a542ae779429b2228866"
+    },
+    {
+      "path": "src/components/ComicArtwork.tsx",
+      "bytes": 29042,
+      "sha256": "8cf662911a043d24a0dfa6c0748b985b5ed5c3a8b0501cd42c21f6322651f524"
+    },
+    {
+      "path": "src/components/ComicCard.tsx",
+      "bytes": 7447,
+      "sha256": "36be29c2b7276b09a5b9b5a8b75d9aabf5732a9484a315833c050d90849c07e6"
+    },
+    {
+      "path": "src/components/LandingView.tsx",
+      "bytes": 17770,
+      "sha256": "b29cb9c8d03299d65063d42c341eb2d75ee330763eeca18b153ee9f078e776f9"
+    },
+    {
+      "path": "src/components/LobbyView.tsx",
+      "bytes": 12792,
+      "sha256": "d74cbfa81de298dd0346496bab971aa3041cc2c5999d8c1d07385cd5e90baccb"
+    },
+    {
+      "path": "src/components/GameTableView.tsx",
+      "bytes": 43208,
+      "sha256": "9ae0dcd8bc58ea2d13e008fbb66048a360e1667e507b6d0db9972c65762121d2"
+    },
+    {
+      "path": "src/components/RulesModal.tsx",
+      "bytes": 4276,
+      "sha256": "0c107b330017a9b65e7cc48b218371430525d5e21b435ccb7188df8bc97a3b94"
+    },
+    {
+      "path": "src/components/VictoryOverlay.tsx",
+      "bytes": 9158,
+      "sha256": "daedcbc01bc341982a7b377b266cb9f0f0b9366397d220813a24fe99ca8876ff"
+    },
+    {
+      "path": "src/lib/firebase.ts",
+      "bytes": 9395,
+      "sha256": "459091a7b6457935ada1efb9e62d109c3ed251280b04bd3c1f0589892ed46a92"
+    },
+    {
+      "path": "src/lib/roomClient.ts",
+      "bytes": 5671,
+      "sha256": "0893839d85e05a081e53358fde0c8a2f940ead1ab2bad1c2c4c70ed53b044dd6"
+    },
+    {
+      "path": "src/audit/VisualAuditPage.tsx",
+      "bytes": 7817,
+      "sha256": "17838f922e5fec011c2dcb897556eac427b00a220471ad1957652cafbc86697f"
+    },
+    {
+      "path": "src/audit/expansion40Data.ts",
+      "bytes": 25987,
+      "sha256": "673885ea28490f3d2e8bf707320e9fdc3935fc11c0e4dc495d06a55c1ff99ff6"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1153,
+      "sha256": "16c3323758cb191ae9034b17cf04f6a736daca5beab7f99718b234ddffe14e22"
+    },
+    {
+      "path": "metadata.json",
+      "bytes": 305,
+      "sha256": "ccd816c10e73083188716ef7aacf5bceff375e36648187eecbeeabb1eb88f2bd"
+    },
+    {
+      "path": "vite.config.ts",
+      "bytes": 2178,
+      "sha256": "bc7d51f4f1edc3bca18abf9e95adc42440bbe99388ea5afdeca5979c05d48b88"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 561,
+      "sha256": "cbc914147cc208c35cb5f6d405f0f0bc3c1c76ae76bf45bbc4f588b924492d2a"
+    },
+    {
+      "path": "firestore.rules",
+      "bytes": 8078,
+      "sha256": "b9d94eb46c25e4e7274fe517a255f8054dc5495ca7d8a1c74bb1f036dbde5ad3"
+    },
+    {
+      "path": "firebase-blueprint.json",
+      "bytes": 6259,
+      "sha256": "0d4e555a8762645f027a9bbe0acf7660e37d8709cd5faedc739f76a324b364b3"
+    },
+    {
+      "path": "security_spec.md",
+      "bytes": 2605,
+      "sha256": "fe8b0a309e91586f6721d31b8fb2431151a9772019a204f24d8c6dd90206e8df"
+    },
+    {
+      "path": "tests/gameEngine.test.ts",
+      "bytes": 23463,
+      "sha256": "d9d7123c68748b71ed67d59f567b22942556cfc6c27e25ab4ac75bc5aaed91b4"
+    },
+    {
+      "path": "tests/multiplayerSync.test.ts",
+      "bytes": 13429,
+      "sha256": "f13d4776eaee64699e740c5316886583782b56393d570de5f00027a139247f79"
+    }
+  ],
+  "illustrations": [
+    {
+      "index": 1,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "piramide_guiza",
+      "title": "Gran Pirámide de Guiza",
+      "format": "JPG",
+      "path": "src/assets/images/pilot_piramide_guiza_1797296130176.jpg",
+      "bytes": 893098,
+      "sha256": "6c099ba606ea38f1d2121cb8b35fe066422110f2a8d2aec301c80f6a847a72c0"
+    },
+    {
+      "index": 2,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "juegos_olimpicos",
+      "title": "Primeros Juegos Olímpicos antiguos",
+      "format": "JPG",
+      "path": "src/assets/images/r3_juegos_olimpicos_final.jpg",
+      "bytes": 418023,
+      "sha256": "9c1fcd7227f85bc4a8cd90b0da858f6e67d48e61fc8ed2c0ec47d6fad51b232a"
+    },
+    {
+      "index": 3,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "coliseo_romano",
+      "title": "Inauguración del Coliseo de Roma",
+      "format": "JPG",
+      "path": "src/assets/images/r4_coliseo_romano_1797513275317.jpg",
+      "bytes": 917081,
+      "sha256": "f7d153a49309c6b72f4311de19d574ea2c07750fb8172f3629d0b0b80a3f4df5"
+    },
+    {
+      "index": 4,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "papel_cai_lun",
+      "title": "Invención oficial del papel",
+      "format": "JPG",
+      "path": "src/assets/images/r3_papel_cai_lun_1797461815096.jpg",
+      "bytes": 657750,
+      "sha256": "072889f1ff57a212c216dc4309e520acf9c344af449fa6379ec0214a023f04b9"
+    },
+    {
+      "index": 5,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "imprenta_gutenberg",
+      "title": "Imprenta de Gutenberg",
+      "format": "JPG",
+      "path": "src/assets/images/pilot_imprenta_gutenberg_1797296134955.jpg",
+      "bytes": 913998,
+      "sha256": "b98fd327671edb0fe49d73afa9400f4a8d4575cce51ae54af874dc6927c2f6b5"
+    },
+    {
+      "index": 6,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "machu_picchu",
+      "title": "Construcción de Machu Picchu",
+      "format": "JPG",
+      "path": "src/assets/images/r4_machu_picchu_1797513273033.jpg",
+      "bytes": 955671,
+      "sha256": "bb221dc4943cce7427b2eba78f8dbf22f9b35f1638266897cadcb9b7b8c50c93"
+    },
+    {
+      "index": 7,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "llegada_america",
+      "title": "Expedición de Colón a América",
+      "format": "JPG",
+      "path": "src/assets/images/r4_llegada_america_1797513274566.jpg",
+      "bytes": 739326,
+      "sha256": "7e694d3cf46eb7b08c7c6d2447dfdeb7011366c4145223447fc1d4ce97213b5b"
+    },
+    {
+      "index": 8,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "gioconda",
+      "title": "Inicio de La Gioconda",
+      "format": "JPG",
+      "path": "src/assets/images/pilot_gioconda_1797296134176.jpg",
+      "bytes": 775527,
+      "sha256": "7c263c797510d4b2e770235538cea4e5179ab6e2e514db1245be85b8d4feafdb"
+    },
+    {
+      "index": 9,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "primera_vuelta_mundo",
+      "title": "Primera vuelta al mundo",
+      "format": "SVG",
+      "path": "public/assets/cards/primera_vuelta_mundo.svg",
+      "bytes": 171161,
+      "sha256": "10bd0d31cfa5449e88d623020933282f1352016855bf695a4da63bd88c1b5fc5"
+    },
+    {
+      "index": 10,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "don_quijote",
+      "title": "Publicación de Don Quijote",
+      "format": "JPG",
+      "path": "src/assets/images/r11_don_quijote_final.jpg",
+      "bytes": 271989,
+      "sha256": "876896b4633237a42881a8eec7266803d1560f4add055fe6f541ad7f053c19ae"
+    },
+    {
+      "index": 11,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "telescopio_galileo",
+      "title": "Galileo observa las lunas de Júpiter",
+      "format": "JPG",
+      "path": "src/assets/images/r3_telescopio_galileo_1797461819514.jpg",
+      "bytes": 690849,
+      "sha256": "9ed04b22cecb598d71b812887ac25ee7398b1f88f39aadc3a9ca131f06adec22"
+    },
+    {
+      "index": 12,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "principia_newton",
+      "title": "Principia Mathematica de Newton",
+      "format": "JPG",
+      "path": "src/assets/images/r5_principia_newton_final.jpg",
+      "bytes": 204066,
+      "sha256": "1184ed6c94a6078adc139419a5f7cd27183dea9eca00beb4475ee7e69fd373a0"
+    },
+    {
+      "index": 13,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "maquina_vapor_watt",
+      "title": "Máquina de vapor de James Watt",
+      "format": "JPG",
+      "path": "src/assets/images/r4_maquina_vapor_watt_1797513267288.jpg",
+      "bytes": 697523,
+      "sha256": "1e6140203b376a886f53f8b1a4b67d90ad5bb0b31d269600644b090292f13a8f"
+    },
+    {
+      "index": 14,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "globo_montgolfier",
+      "title": "Primer vuelo en globo aerostático",
+      "format": "SVG",
+      "path": "public/assets/cards/globo_montgolfier.svg",
+      "bytes": 89282,
+      "sha256": "a059d7c38b9c853583cf9a9dfe6d512f0e2263ca4699b2aec71a2d8383b1cdc7"
+    },
+    {
+      "index": 15,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "revolucion_francesa",
+      "title": "Toma de la Bastilla",
+      "format": "JPG",
+      "path": "src/assets/images/r3_revolucion_francesa_1797461820351.jpg",
+      "bytes": 738306,
+      "sha256": "91320f33015ba91cd358119bd0184196abb26aee86b26b82506e0e3edbad8634"
+    },
+    {
+      "index": 16,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "vacuna_jenner",
+      "title": "Primera vacuna contra la viruela",
+      "format": "JPG",
+      "path": "src/assets/images/r11_vacuna_jenner_1797351200548.jpg",
+      "bytes": 514918,
+      "sha256": "e6973e93a17c8fa657d106e62906a22c74f27188ab66c24a56e582e3dae436ed"
+    },
+    {
+      "index": 17,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "piedra_rosetta",
+      "title": "Hallazgo de la Piedra de Rosetta",
+      "format": "JPG",
+      "path": "src/assets/images/r1_piedra_rosetta_1797349280022.jpg",
+      "bytes": 587702,
+      "sha256": "89d01aa3d0c1ef0bd68ddb3bd1ded2e14069dfb84719bdb1e0a9f349403853ff"
+    },
+    {
+      "index": 18,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "pila_volta",
+      "title": "Invención de la pila eléctrica",
+      "format": "JPG",
+      "path": "src/assets/images/r2_pila_volta_1797455611132.jpg",
+      "bytes": 615414,
+      "sha256": "955b9fc184cee9afbf3647d907859a89d63b3864d038248125c719f19e6d8c01"
+    },
+    {
+      "index": 19,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "locomotora_stephenson",
+      "title": "Locomotora Rocket de Stephenson",
+      "format": "JPG",
+      "path": "src/assets/images/r5_fix_locomotora_stephenson_1797514635165.jpg",
+      "bytes": 834500,
+      "sha256": "f30f31acbea9088393e0139984796d3d65eae4395dd6d799ed4dc65be577c853"
+    },
+    {
+      "index": 20,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "origen_especies",
+      "title": "El origen de las especies",
+      "format": "JPG",
+      "path": "src/assets/images/r3_origen_especies_final.jpg",
+      "bytes": 216488,
+      "sha256": "c1a27c4d38994af0128cc80b627ba704591449b5726557f0678b3d23391a34f4"
+    },
+    {
+      "index": 21,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "tabla_periodica",
+      "title": "Tabla periódica de Mendeléyev",
+      "format": "JPG",
+      "path": "src/assets/images/p0_tabla_periodica_1797299221415.jpg",
+      "bytes": 807320,
+      "sha256": "d210824a91d82699e8a3ee4bd186929b6eb02da3e5e9ecc79958fe4e06271db1"
+    },
+    {
+      "index": 22,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "telefono_bell",
+      "title": "Patente del teléfono",
+      "format": "JPG",
+      "path": "src/assets/images/r3_telefono_bell_1797461805745.jpg",
+      "bytes": 710166,
+      "sha256": "1892f4e4280b80216047d44a5da5a6b425b5e07aebcad854915645f51320195b"
+    },
+    {
+      "index": 23,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "bombilla_edison",
+      "title": "Bombilla incandescente de Edison",
+      "format": "JPG",
+      "path": "src/assets/images/r1_bombilla_edison_1797349290426.jpg",
+      "bytes": 542057,
+      "sha256": "5e354a7d271df4cfb257130de65863dcbf773cb8fa0ce6f1ddbea3a593631932"
+    },
+    {
+      "index": 24,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "torre_eiffel",
+      "title": "Inauguración de la Torre Eiffel",
+      "format": "JPG",
+      "path": "src/assets/images/pilot_torre_eiffel_1797296134142.jpg",
+      "bytes": 896655,
+      "sha256": "4b69340dd6d91c4aad94ffaf8865c78cb1ac15e01453dd94b83e90ab3be870bd"
+    },
+    {
+      "index": 25,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "cine_lumiere",
+      "title": "Primera proyección de cine",
+      "format": "JPG",
+      "path": "src/assets/images/r5_cine_lumiere_clean.jpg",
+      "bytes": 429643,
+      "sha256": "dc639a8789cb003ab2ee509ba14ace5b995f7c19c5c486dd3188c7d34b6668b1"
+    },
+    {
+      "index": 26,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "rayos_x",
+      "title": "Descubrimiento de los rayos X",
+      "format": "JPG",
+      "path": "src/assets/images/r1_rayos_x_1797349279831.jpg",
+      "bytes": 541285,
+      "sha256": "0d25962edc48d9c384141e61f395e573af5cebec84dc3f052dc29940d239d448"
+    },
+    {
+      "index": 27,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "vuelo_wright",
+      "title": "Primer vuelo de los hermanos Wright",
+      "format": "JPG",
+      "path": "src/assets/images/r4_vuelo_wright_1797513261458.jpg",
+      "bytes": 620097,
+      "sha256": "877f9c22d11b3c2c624049529dea3e62b2f704392b7629f5a5d95b8fb79ba7e2"
+    },
+    {
+      "index": 28,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "teoria_relatividad",
+      "title": "Relatividad especial de Einstein",
+      "format": "SVG",
+      "path": "public/assets/cards/teoria_relatividad.svg",
+      "bytes": 40321,
+      "sha256": "066f98ce456c4ab351c95178ebb24e057f6d3b30cfd2036efabcd6046a716869"
+    },
+    {
+      "index": 29,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "canal_panama",
+      "title": "Inauguración del Canal de Panamá",
+      "format": "JPG",
+      "path": "src/assets/images/r5_canal_panama_1797514628441.jpg",
+      "bytes": 801803,
+      "sha256": "1b73d688a57e9aa1ccd6a40dc00c913cbe4c028132f32061235bff4f08decdc3"
+    },
+    {
+      "index": 30,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "penicilina",
+      "title": "Descubrimiento de la penicilina",
+      "format": "JPG",
+      "path": "src/assets/images/pilot_penicilina_1797296136529.jpg",
+      "bytes": 812698,
+      "sha256": "c5a42051aa6549d7e8063a8a43ddcc6912eb6b67b6b6bf8a82fb401269411e7c"
+    },
+    {
+      "index": 31,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "guernica_picasso",
+      "title": "Pintura del Guernica de Picasso",
+      "format": "JPG",
+      "path": "src/assets/images/r2_guernica_picasso_v2_1797455651981.jpg",
+      "bytes": 642282,
+      "sha256": "41c9deac3ac3f65bec8dbbaaa8849ff552da629a89fcbfd56142dcbc191ed675"
+    },
+    {
+      "index": 32,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "estructura_adn",
+      "title": "Doble hélice del ADN",
+      "format": "JPG",
+      "path": "src/assets/images/r2_estructura_adn_v2_1797455697177.jpg",
+      "bytes": 564695,
+      "sha256": "88ebaf7dda4f7bbc53b1e3afd50656a461723f57e3da59041bb7c9044c05efdc"
+    },
+    {
+      "index": 33,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "sputnik_1",
+      "title": "Lanzamiento del Sputnik 1",
+      "format": "JPG",
+      "path": "src/assets/images/p02_sputnik_1_v2.jpg",
+      "bytes": 441613,
+      "sha256": "9d5e6b0200287a5acb84b72f496c9ef719520e137b415cd891d02fed17b01f1f"
+    },
+    {
+      "index": 34,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "apolo_11",
+      "title": "Llegada del Apolo 11 a la Luna",
+      "format": "JPG",
+      "path": "src/assets/images/pilot_apolo_11_1797296138341.jpg",
+      "bytes": 720486,
+      "sha256": "be233d508a6b5473fffeb7603a2e4bbdeac86792feefa7e8b46c422225d15712"
+    },
+    {
+      "index": 35,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "arpanet_mensaje",
+      "title": "Primer mensaje por ARPANET",
+      "format": "JPG",
+      "path": "src/assets/images/r11_arpanet_mensaje_v2.jpg",
+      "bytes": 370053,
+      "sha256": "b51cf8432a83f762aaf0566f67e9bca4cad8540f601c9856b85862fdbd309f38"
+    },
+    {
+      "index": 36,
+      "collection": "CRONOCOMIC_3.0",
+      "id": "world_wide_web",
+      "title": "Propuesta de la World Wide Web",
+      "format": "JPG",
+      "path": "src/assets/images/r2_world_wide_web_final.jpg",
+      "bytes": 264627,
+      "sha256": "d5fe594d4bebe7d9d200db3fef6c4a7091af9eef7bd194acec4b4b42d292c163"
+    },
+    {
+      "index": 37,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "vidrio_soplado",
+      "title": "Las primeras botellas de vidrio",
+      "format": "JPG",
+      "path": "src/assets/images/e4_vidrio_soplado_1797534571044.jpg",
+      "bytes": 573950,
+      "sha256": "4872c4721bf5513c941a96f9fba7d1c054bdfe94fce10ca548365b0a212298db"
+    },
+    {
+      "index": 38,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "aparicion_agricultura",
+      "title": "El nacimiento de la agricultura",
+      "format": "JPG",
+      "path": "src/assets/images/e4_aparicion_agricultura_1797534573053.jpg",
+      "bytes": 957463,
+      "sha256": "404cf2ceab92519941e3b124f79614664ed9390201ccd12a26a2b1ad8235a2fb"
+    },
+    {
+      "index": 39,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "escritura_cuneiforme",
+      "title": "Las primeras formas de escritura",
+      "format": "JPG",
+      "path": "src/assets/images/e4_escritura_cuneiforme_1797534575164.jpg",
+      "bytes": 780205,
+      "sha256": "0301fbc5abe32c5ec26ab2c1604fa94096afc505a80edf4467f4577c539fd18a"
+    },
+    {
+      "index": 40,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "domesticacion_ovejas",
+      "title": "La domesticación de las ovejas",
+      "format": "JPG",
+      "path": "src/assets/images/e4_domesticacion_ovejas_1797534576336.jpg",
+      "bytes": 743550,
+      "sha256": "62cbb88d86b869d394bb1816ff93b27a9fa75f8ffc0792916233c560310027a3"
+    },
+    {
+      "index": 41,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "asentamiento_jerico",
+      "title": "Jericó, una de las primeras ciudades",
+      "format": "JPG",
+      "path": "src/assets/images/e4_asentamiento_jerico_1797534576853.jpg",
+      "bytes": 1041001,
+      "sha256": "220bdcee2999c1b44b6f0416a4bafdec9132b53ceabb3932343ba43e9248d591"
+    },
+    {
+      "index": 42,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "gatos_antiguo_egipto",
+      "title": "Los gatos en el Antiguo Egipto",
+      "format": "JPG",
+      "path": "src/assets/images/e4_gatos_antiguo_egipto_1797534577619.jpg",
+      "bytes": 718050,
+      "sha256": "3ad60d17dde21400dcce35cdf014a75d0c270a77c4f83dab8495131a826eed3e"
+    },
+    {
+      "index": 43,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "naipes_europa",
+      "title": "Los primeros naipes en Europa",
+      "format": "JPG",
+      "path": "src/assets/images/e4_naipes_europa_1797534613649.jpg",
+      "bytes": 1122441,
+      "sha256": "3c450ae5c2895ad0298d209a23e5723b1aaa5a99d5bb2dbe50397295f968b83f"
+    },
+    {
+      "index": 44,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "cepillo_dientes_cerdas",
+      "title": "El cepillo de dientes moderno",
+      "format": "JPG",
+      "path": "src/assets/images/e4_cepillo_dientes_cerdas_1797534614063.jpg",
+      "bytes": 489043,
+      "sha256": "885f712a402c84ded2420656e3c335837df9aaee48d47078599f654f032f427d"
+    },
+    {
+      "index": 45,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "cerraduras_antiguas",
+      "title": "Las primeras cerraduras",
+      "format": "JPG",
+      "path": "src/assets/images/e4_cerraduras_antiguas_1797534612915.jpg",
+      "bytes": 539633,
+      "sha256": "a98ef424019b3d73bfed9c630b1864566ee3e4b6b22824ea59dcfea656ef6f58"
+    },
+    {
+      "index": 46,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "desarrollo_pergamino",
+      "title": "El pergamino de Pérgamo",
+      "format": "JPG",
+      "path": "src/assets/images/e4_desarrollo_pergamino_1797534616288.jpg",
+      "bytes": 914716,
+      "sha256": "73ce6e079d5fa579901b7e23d4be14fa5a507927df9fd5a4d9c5d9cdd7cfffe0"
+    },
+    {
+      "index": 47,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "cuchillo_mesa_1669",
+      "title": "Los cuchillos de mesa",
+      "format": "JPG",
+      "path": "src/assets/images/e4_cuchillo_mesa_1669_1797534618233.jpg",
+      "bytes": 832087,
+      "sha256": "15f94311269d67b57d519186abeb4664387d0d50e6e7bfcff86246f4e4b9832b"
+    },
+    {
+      "index": 48,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "calcetines_antinopolis",
+      "title": "Los calcetines más antiguos",
+      "format": "JPG",
+      "path": "src/assets/images/e4_calcetines_antinopolis_1797534619153.jpg",
+      "bytes": 874138,
+      "sha256": "930079cca3253308224e3838656a2c15fcf51196f460333a47a81b0d2432279a"
+    },
+    {
+      "index": 49,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "microscopio_compuesto",
+      "title": "El primer microscopio compuesto",
+      "format": "JPG",
+      "path": "src/assets/images/e4_microscopio_compuesto_1797534650134.jpg",
+      "bytes": 722176,
+      "sha256": "458c61fcbea1a9ec7d64cb3f4df0223fbb7cac8961ae3c6d81a990434990f272"
+    },
+    {
+      "index": 50,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "termometro_santorio",
+      "title": "El termómetro de Santorio",
+      "format": "JPG",
+      "path": "src/assets/images/e4_termometro_santorio_1797534650624.jpg",
+      "bytes": 367683,
+      "sha256": "01878dd78d718765c13b07ccc16a62bafa4209952d943d3982c421c81511c47b"
+    },
+    {
+      "index": 51,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "gruas_griegas",
+      "title": "Las grúas de la Antigua Grecia",
+      "format": "JPG",
+      "path": "src/assets/images/e4_gruas_griegas_1797534654036.jpg",
+      "bytes": 963024,
+      "sha256": "b52de2321c4cef62f2562d1bc1e187f8e80fee622ddc07f07959f899d2aa0e5d"
+    },
+    {
+      "index": 52,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "lapiz_conte",
+      "title": "El lápiz moderno",
+      "format": "JPG",
+      "path": "src/assets/images/e4_lapiz_conte_1797534654303.jpg",
+      "bytes": 545730,
+      "sha256": "19ce30da6d6644cdd32e7050ae65e94630bc752a82f8e68b36fa0cd86e5a26eb"
+    },
+    {
+      "index": 53,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "codigo_morse",
+      "title": "El código Morse",
+      "format": "JPG",
+      "path": "src/assets/images/e4_codigo_morse_1797534657414.jpg",
+      "bytes": 531668,
+      "sha256": "6adaa0b945d4ebdadecb6bae55cbe21b45d0f4df18856accded0d8bea023e2e2"
+    },
+    {
+      "index": 54,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "bicicleta_draisine",
+      "title": "La Draisine, antecesora de la bicicleta",
+      "format": "JPG",
+      "path": "src/assets/images/e4_bicicleta_draisine_1797534656239.jpg",
+      "bytes": 587710,
+      "sha256": "bfe9c9ece0409c87444c3a8b4a0fa9fc05d511e0e7f99f9d8ce9966ec6b65310"
+    },
+    {
+      "index": 55,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "vuelo_gagarin",
+      "title": "El primer ser humano en el espacio",
+      "format": "JPG",
+      "path": "src/assets/images/e4_vuelo_gagarin_1797534745600.jpg",
+      "bytes": 513937,
+      "sha256": "b62325627e89344b47063e1d47b47e2cd3ed59514056732a76f385949b2c2456"
+    },
+    {
+      "index": 56,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "magnavox_odyssey",
+      "title": "La primera consola de videojuegos",
+      "format": "JPG",
+      "path": "src/assets/images/e4_magnavox_odyssey_v2_1797534784555.jpg",
+      "bytes": 523773,
+      "sha256": "dd16775af5a8e1525965ac6efa8f7706fea11dd071892b9c005f59b16e7cd444"
+    },
+    {
+      "index": 57,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "lanzamiento_facebook",
+      "title": "El nacimiento de Facebook",
+      "format": "JPG",
+      "path": "src/assets/images/e4_lanzamiento_facebook_1797534747991.jpg",
+      "bytes": 608857,
+      "sha256": "63e7a66833814135ad7c0074d3085c05071e4ba1aaedc88dcf203685aa5d77b5"
+    },
+    {
+      "index": 58,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "benz_motorwagen",
+      "title": "El primer automóvil de Benz",
+      "format": "JPG",
+      "path": "src/assets/images/e4_benz_motorwagen_1797534754338.jpg",
+      "bytes": 824349,
+      "sha256": "15fdc247806b91a2a982dec6ffa1319250ab3cb1c5f9021df45ecf5da3fc88dc"
+    },
+    {
+      "index": 59,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "bolsa_basura",
+      "title": "Las primeras bolsas de basura",
+      "format": "JPG",
+      "path": "src/assets/images/e4_bolsa_basura_1797534752733.jpg",
+      "bytes": 482343,
+      "sha256": "c7470a6bd90b028137684d42ff0f5467f19cba4a7449a5e5e547a55d19c51c02"
+    },
+    {
+      "index": 60,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "envase_leche_carton",
+      "title": "El primer envase de leche de cartón",
+      "format": "JPG",
+      "path": "src/assets/images/e4_envase_leche_carton_1797534753231.jpg",
+      "bytes": 439428,
+      "sha256": "14735e34e3abd6dd9dd7419d8f88b5e9ba59f8dc0f21e52a1e1c9e3d68148b94"
+    },
+    {
+      "index": 61,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "croissant_paris",
+      "title": "El croissant llega a París",
+      "format": "JPG",
+      "path": "src/assets/images/e4_croissant_paris_1797534810536.jpg",
+      "bytes": 691281,
+      "sha256": "b02769023a6c813a6aff8fe46d4ef7b9d9ef05bf80640402fa1d565665393bac"
+    },
+    {
+      "index": 62,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "oso_peluche",
+      "title": "El nacimiento del oso de peluche",
+      "format": "JPG",
+      "path": "src/assets/images/e4_oso_peluche_1797534809700.jpg",
+      "bytes": 486701,
+      "sha256": "fe2f3227c63f1f456966f12fee60631168f9f576369e797741711fba75d846ba"
+    },
+    {
+      "index": 63,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "nacimiento_hip_hop",
+      "title": "El nacimiento del hip-hop",
+      "format": "JPG",
+      "path": "src/assets/images/e4_nacimiento_hip_hop_1797534811793.jpg",
+      "bytes": 702830,
+      "sha256": "195291517bacb1ea65c0a495678b5bd43880078e317a0db02cc20022a25e1923"
+    },
+    {
+      "index": 64,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "estreno_star_wars",
+      "title": "El estreno de Star Wars",
+      "format": "JPG",
+      "path": "src/assets/images/e4_estreno_star_wars_v2_1797534838340.jpg",
+      "bytes": 961839,
+      "sha256": "99430c4517b3f5c5067bd49e665e4787c436b8ef23342c3fc7e09a4633401ce4"
+    },
+    {
+      "index": 65,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "album_thriller",
+      "title": "El lanzamiento de Thriller",
+      "format": "JPG",
+      "path": "src/assets/images/e4_album_thriller_1797534815169.jpg",
+      "bytes": 578697,
+      "sha256": "3d98042691cb128d9cf1cb4a21bfec900d8ff14fa6e88595f49dd42dfcc70f76"
+    },
+    {
+      "index": 66,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "superman_action_comics",
+      "title": "La llegada de Superman",
+      "format": "JPG",
+      "path": "src/assets/images/e4_superman_action_comics_1797534815730.jpg",
+      "bytes": 513780,
+      "sha256": "15733ef79ef84c35b53a7ed58413a4a0bf74b913ca27eaba33cb6a4b038f3655"
+    },
+    {
+      "index": 67,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "incursion_lindisfarne",
+      "title": "La llegada de los vikingos a Lindisfarne",
+      "format": "JPG",
+      "path": "src/assets/images/e4_incursion_lindisfarne_1797534870327.jpg",
+      "bytes": 592649,
+      "sha256": "344c7803e8b2fa29488e8a70e2996890d81e1fd3a4e79a81276e22a6d0fc423d"
+    },
+    {
+      "index": 68,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "ascenso_cleopatra_vii",
+      "title": "Cleopatra llega al trono",
+      "format": "JPG",
+      "path": "src/assets/images/e4_ascenso_cleopatra_vii_1797534872203.jpg",
+      "bytes": 605914,
+      "sha256": "1a03974cba0f65441b61ef4c1af8436dbf873afc7bbd16fac1f9b59b2b11104e"
+    },
+    {
+      "index": 69,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "hundimiento_titanic",
+      "title": "El hundimiento del Titanic",
+      "format": "JPG",
+      "path": "src/assets/images/e4_hundimiento_titanic_1797534874193.jpg",
+      "bytes": 547764,
+      "sha256": "640c044f07686e0de4c500370d69468ae9ab5912ebdfecae9b478141859d6169"
+    },
+    {
+      "index": 70,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "juicios_salem",
+      "title": "Los juicios de Salem",
+      "format": "JPG",
+      "path": "src/assets/images/e4_juicios_salem_1797534874354.jpg",
+      "bytes": 779863,
+      "sha256": "d0f2377df2c80853a19ad23be8052ea0b819eb75fb0dde46c2ef315a91e8f493"
+    },
+    {
+      "index": 71,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "gran_incendio_roma",
+      "title": "El gran incendio de Roma",
+      "format": "JPG",
+      "path": "src/assets/images/e4_gran_incendio_roma_1797534877012.jpg",
+      "bytes": 857257,
+      "sha256": "48cbc14a16eefdd237cdb0280a9f001c5240a356f089488c9f620040dfabe55e"
+    },
+    {
+      "index": 72,
+      "collection": "CRONOCOMIC_4.0",
+      "id": "gran_muralla_qin",
+      "title": "La Gran Muralla China",
+      "format": "JPG",
+      "path": "src/assets/images/e4_gran_muralla_qin_1797534876963.jpg",
+      "bytes": 950020,
+      "sha256": "cbb10aefbaa66686b426fffcd8a8bc9befde7d33ca3e6fc0f91af70c8f85a55e"
+    }
+  ]
+}

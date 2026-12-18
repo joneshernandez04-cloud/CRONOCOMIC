@@ -1,0 +1,6 @@
+{
+  "name": "CRONOCOMIC",
+  "description": "Juego de cartas cronológico multijugador en español con estética de cómic pop-art, mesa ilustrada en primera persona y reglas autoritativas en servidor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

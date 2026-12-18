@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="rayos_x">
+  <defs>
+    <pattern id="grain_rayos_x" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.7" fill="#1B1815" fill-opacity="0.06"/>
+    </pattern>
+    <clipPath id="clip_rayos_x">
+      <rect x="0" y="0" width="320" height="240"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip_rayos_x)">
+    <rect x="0" y="0" width="320" height="240" fill="#EDE0C4"/>
+    <rect x="0" y="0" width="320" height="240" fill="url(#grain_rayos_x)"/>
+    
+    <!-- 1895 Würzburg Physics Bench -->
+    <rect x="0" y="176" width="320" height="64" fill="#7A5033" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Crookes Cathode-Ray Glass Tube on Wooden Stand Left -->
+    <g transform="translate(20,76)">
+      <rect x="22" y="92" width="54" height="10" fill="#5C3A21" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="44" y="42" width="10" height="50" fill="#8C5835" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M12 36 Q48 8 92 22 L92 50 Q48 64 12 36 Z" fill="#DCE7EE" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M36 28 L88 26 L88 46 L36 44 Z" fill="#3E6B5C" fill-opacity="0.35"/>
+      <line x1="0" y1="36" x2="26" y2="36" stroke="#D99B26" stroke-width="3.5"/>
+    </g>
+    <!-- Crisp Radiographic Beam -->
+    <polygon points="112,96 176,42 176,174 112,126" fill="#628F7C" fill-opacity="0.22"/>
+    <!-- Iconic 1895 Radiographic Plate (Hand Bones & Wedding Ring) -->
+    <g transform="translate(174,26)">
+      <rect x="0" y="0" width="122" height="162" rx="4" fill="#112238" stroke="#1B1815" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="8" y="8" width="106" height="146" fill="#1E3A5F" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Stylized Skeletal Hand Silhouette -->
+      <g stroke="#FDF8EC" stroke-linecap="round">
+        <!-- Palm & Wrist -->
+        <rect x="44" y="98" width="34" height="36" rx="8" fill="#DCE7EE" fill-opacity="0.22" stroke-width="2"/>
+        <!-- Metacarpals & Fingers -->
+        <line x1="46" y1="112" x2="36" y2="54" stroke-width="5"/>
+        <line x1="56" y1="108" x2="52" y2="36" stroke-width="5"/>
+        <line x1="66" y1="108" x2="68" y2="32" stroke-width="5"/>
+        <line x1="76" y1="112" x2="84" y2="48" stroke-width="5"/>
+        <line x1="80" y1="120" x2="96" y2="82" stroke-width="5"/>
+      </g>
+      <!-- Famous Wedding Ring on Ring Finger -->
+      <ellipse cx="78" cy="76" rx="7" ry="4" fill="none" stroke="#E9BE5B" stroke-width="3"/>
+    </g>
+    
+  </g>
+</svg>

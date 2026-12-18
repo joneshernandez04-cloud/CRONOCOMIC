@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="telefono_bell">
+  <defs>
+    <pattern id="grain_telefono_bell" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.7" fill="#1B1815" fill-opacity="0.06"/>
+    </pattern>
+    <clipPath id="clip_telefono_bell">
+      <rect x="0" y="0" width="320" height="240"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip_telefono_bell)">
+    <rect x="0" y="0" width="320" height="240" fill="#F5ECD7"/>
+    <rect x="0" y="0" width="320" height="240" fill="url(#grain_telefono_bell)"/>
+    
+    <!-- 1876 Boston Attic Workshop Wall & Desk -->
+    <rect x="0" y="0" width="320" height="168" fill="#EDE0C4"/>
+    <rect x="0" y="168" width="320" height="72" fill="#8C5835" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Bell's Authentic Early Box Transmitter & Horn Mouthpiece -->
+    <g transform="translate(128,96)">
+      <rect x="22" y="28" width="76" height="62" rx="4" fill="#5C3A21" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="30" y="36" width="60" height="46" fill="#7A5033" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Brass Speaker Cone -->
+      <polygon points="22,42 -12,24 -12,78 22,60" fill="#D99B26" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="-12" cy="51" rx="8" ry="27" fill="#1B1815" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Twin Brass Binding Posts -->
+      <circle cx="44" cy="24" r="5" fill="#D99B26" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="76" cy="24" r="5" fill="#D99B26" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <!-- Galvanic Battery Jar Right -->
+    <g transform="translate(248,128)">
+      <rect x="0" y="12" width="44" height="52" rx="4" fill="#DCE7EE" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="2" y="34" width="40" height="28" fill="#1E3A5F"/>
+      <rect x="12" y="4" width="6" height="42" fill="#C84630" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="26" y="4" width="6" height="42" fill="#9AA1A8" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <!-- Coiled Copper Transmission Wire & Sound Waves -->
+    <path d="M204 120 Q232 96 262 132" fill="none" stroke="#C84630" stroke-width="2.5"/>
+    <path d="M98 134 Q86 147 98 160 M84 124 Q68 147 84 170" fill="none" stroke="#1E3A5F" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Inventor in 1876 Waistcoat speaking into Horn -->
+    <g transform="translate(18,74)">
+      <path d="M0 166 L10 64 L66 64 L74 166 Z" fill="#1E3A5F" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M26 64 L48 64 L44 102 L30 102 Z" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="40" cy="36" r="18" fill="#E9BE96" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M22 30 Q36 10 58 26 Q46 18 28 24 Z" fill="#1B1815"/>
+      <path d="M36 46 Q48 56 56 44 Q46 64 32 54 Z" fill="#1B1815"/>
+    </g>
+    
+  </g>
+</svg>

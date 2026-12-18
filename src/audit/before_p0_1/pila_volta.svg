@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="pila_volta">
+  <defs>
+    <pattern id="grain_pila_volta" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.7" fill="#1B1815" fill-opacity="0.06"/>
+    </pattern>
+    <clipPath id="clip_pila_volta">
+      <rect x="0" y="0" width="320" height="240"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip_pila_volta)">
+    <rect x="0" y="0" width="320" height="240" fill="#EDE0C4"/>
+    <rect x="0" y="0" width="320" height="240" fill="url(#grain_pila_volta)"/>
+    
+    <!-- 1800 Como Laboratory Desk -->
+    <rect x="0" y="182" width="320" height="58" fill="#7A5033" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="0" y="182" width="320" height="9" fill="#9C6B46" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Wooden Base of Voltaic Pile -->
+    <rect x="92" y="176" width="136" height="18" rx="3" fill="#5C3A21" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="100" y="34" width="120" height="12" rx="3" fill="#5C3A21" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Vertical Glass Support Rods -->
+    <rect x="106" y="46" width="7" height="130" fill="#DCE7EE" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="207" y="46" width="7" height="130" fill="#DCE7EE" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Alternating Copper (Vermilion/Ochre) & Zinc (Slate) Discs with Brine Cloth -->
+    <rect x="118" y="162" width="84" height="11" rx="2" fill="#C84630" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="118" y="150" width="84" height="11" rx="2" fill="#9AA1A8" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="118" y="138" width="84" height="11" rx="2" fill="#E8D5B0" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="118" y="126" width="84" height="11" rx="2" fill="#C84630" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="118" y="114" width="84" height="11" rx="2" fill="#9AA1A8" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="118" y="102" width="84" height="11" rx="2" fill="#E8D5B0" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="118" y="90" width="84" height="11" rx="2" fill="#C84630" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="118" y="78" width="84" height="11" rx="2" fill="#9AA1A8" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="118" y="66" width="84" height="11" rx="2" fill="#E8D5B0" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><rect x="118" y="54" width="84" height="11" rx="2" fill="#C84630" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Brass Crown Cap -->
+    <rect x="134" y="24" width="52" height="10" fill="#D99B26" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Copper Wire Leads to Electric Spark -->
+    <path d="M186 29 C248 29 266 78 258 118" fill="none" stroke="#C84630" stroke-width="3.5"/>
+    <path d="M202 170 C248 170 264 152 260 132" fill="none" stroke="#1E3A5F" stroke-width="3.5"/>
+    <!-- Crisp Ligne Claire Electric Spark Starburst -->
+    <polygon points="258,108 264,120 278,118 268,128 276,140 262,134 254,146 252,132 238,132 250,122" fill="#E9BE5B" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Glass Leyden Jar on Left -->
+    <g transform="translate(26,118)">
+      <rect x="6" y="14" width="38" height="54" rx="4" fill="#DCE7EE" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="6" y="38" width="38" height="30" fill="#D99B26" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+      <line x1="25" y1="0" x2="25" y2="38" stroke="#D99B26" stroke-width="3"/>
+      <circle cx="25" cy="0" r="5" fill="#D99B26" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    
+  </g>
+</svg>

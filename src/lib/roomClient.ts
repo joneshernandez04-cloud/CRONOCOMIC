@@ -1,0 +1,192 @@
+import type {
+  AvatarId,
+  ClientWSMessage,
+  RoomPublicState,
+  ServerWSMessage,
+  SessionCredentials,
+} from '../../shared/types';
+
+export type ConnectionStatus = 'DISCONNECTED' | 'CONNECTING' | 'CONNECTED' | 'RECONNECTING';
+
+export async function apiCreateRoom(params: {
+  nickname: string;
+  avatarId: AvatarId;
+  firebaseUid?: string | null;
+}): Promise<{ credentials: SessionCredentials; state: RoomPublicState }> {
+  const res = await fetch('/api/rooms', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || 'No se pudo crear la sala.');
+  }
+  return data;
+}
+
+export async function apiJoinRoom(params: {
+  roomCode: string;
+  nickname: string;
+  avatarId: AvatarId;
+  firebaseUid?: string | null;
+}): Promise<{ credentials: SessionCredentials; state: RoomPublicState }> {
+  const code = encodeURIComponent(params.roomCode.trim().toUpperCase());
+  const res = await fetch(`/api/rooms/${code}/join`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      nickname: params.nickname,
+      avatarId: params.avatarId,
+      firebaseUid: params.firebaseUid,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.message || 'No se pudo entrar en la sala.');
+  }
+  return data;
+}
+
+export function generateActionId(prefix = 'act'): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `${prefix}_${crypto.randomUUID()}`;
+  }
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+interface RoomSocketCallbacks {
+  onState: (state: RoomPublicState) => void;
+  onError: (code: string, message: string) => void;
+  onStatusChange: (status: ConnectionStatus) => void;
+}
+
+/**
+ * Manages real-time WebSocket connection to the authoritative room server
+ * with automatic exponential-backoff reconnection and heartbeat pings.
+ */
+export class RoomSocketClient {
+  private ws: WebSocket | null = null;
+  private creds: SessionCredentials | null = null;
+  private callbacks: RoomSocketCallbacks;
+  private reconnectTimer: number | null = null;
+  private pingTimer: number | null = null;
+  private attempt = 0;
+  private manuallyClosed = false;
+
+  constructor(callbacks: RoomSocketCallbacks) {
+    this.callbacks = callbacks;
+  }
+
+  public connect(creds: SessionCredentials): void {
+    this.creds = creds;
+    this.manuallyClosed = false;
+    this.attempt = 0;
+    this.openSocket();
+  }
+
+  private getWsUrl(): string {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${protocol}//${window.location.host}/ws`;
+  }
+
+  private openSocket(): void {
+    if (!this.creds || this.manuallyClosed) return;
+    this.cleanupTimers();
+    this.callbacks.onStatusChange(this.attempt === 0 ? 'CONNECTING' : 'RECONNECTING');
+
+    const socket = new WebSocket(this.getWsUrl());
+    this.ws = socket;
+
+    socket.addEventListener('open', () => {
+      if (this.ws !== socket || !this.creds) return;
+      this.attempt = 0;
+      this.callbacks.onStatusChange('CONNECTED');
+      this.send({
+        type: 'AUTH_ROOM',
+        roomCode: this.creds.roomCode,
+        playerId: this.creds.playerId,
+        sessionToken: this.creds.sessionToken,
+      });
+
+      this.pingTimer = window.setInterval(() => {
+        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+          this.send({ type: 'PING' });
+        }
+      }, 25000);
+    });
+
+    socket.addEventListener('message', (event) => {
+      try {
+        const msg = JSON.parse(String(event.data)) as ServerWSMessage;
+        if (msg.type === 'ROOM_STATE') {
+          this.callbacks.onState(msg.state);
+        } else if (msg.type === 'ACTION_ERROR') {
+          this.callbacks.onError(msg.code, msg.message);
+        } else if (msg.type === 'ROOM_CLOSED') {
+          this.callbacks.onError('ROOM_CLOSED', msg.reason);
+        }
+      } catch {
+        // Ignore malformed messages
+      }
+    });
+
+    socket.addEventListener('close', () => {
+      if (this.ws !== socket) return;
+      this.cleanupTimers();
+      this.ws = null;
+      if (this.manuallyClosed) {
+        this.callbacks.onStatusChange('DISCONNECTED');
+        return;
+      }
+      this.scheduleReconnect();
+    });
+
+    socket.addEventListener('error', () => {
+      // Close event handles reconnect
+    });
+  }
+
+  private scheduleReconnect(): void {
+    if (this.manuallyClosed || !this.creds) return;
+    this.attempt += 1;
+    const delayMs = Math.min(6000, 600 * Math.pow(1.6, Math.min(this.attempt - 1, 5)));
+    this.callbacks.onStatusChange('RECONNECTING');
+    this.reconnectTimer = window.setTimeout(() => {
+      this.openSocket();
+    }, delayMs);
+  }
+
+  private cleanupTimers(): void {
+    if (this.reconnectTimer !== null) {
+      window.clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    if (this.pingTimer !== null) {
+      window.clearInterval(this.pingTimer);
+      this.pingTimer = null;
+    }
+  }
+
+  public send(msg: ClientWSMessage): boolean {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+      return false;
+    }
+    this.ws.send(JSON.stringify(msg));
+    return true;
+  }
+
+  public disconnect(sendLeave = false): void {
+    this.manuallyClosed = true;
+    this.cleanupTimers();
+    if (sendLeave && this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.send({ type: 'LEAVE_ROOM' });
+    }
+    if (this.ws) {
+      this.ws.close();
+      this.ws = null;
+    }
+    this.creds = null;
+    this.callbacks.onStatusChange('DISCONNECTED');
+  }
+}

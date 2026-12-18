@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="piedra_rosetta">
+  <defs>
+    <pattern id="grain_piedra_rosetta" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.7" fill="#1B1815" fill-opacity="0.06"/>
+    </pattern>
+    <clipPath id="clip_piedra_rosetta">
+      <rect x="0" y="0" width="320" height="240"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip_piedra_rosetta)">
+    <rect x="0" y="0" width="320" height="240" fill="#F5ECD7"/>
+    <rect x="0" y="0" width="320" height="240" fill="url(#grain_piedra_rosetta)"/>
+    
+    <!-- Nile Delta Excavation Site (1799) -->
+    <path d="M0 166 Q100 152 210 162 Q270 154 320 164 L320 240 L0 240 Z" fill="#DFC08B" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Palm trees & fortress wall in background -->
+    <rect x="14" y="128" width="76" height="38" fill="#E8D5B0" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M276 164 V104" stroke="#7A5033" stroke-width="6"/>
+    <path d="M276 104 Q252 94 242 110 M276 104 Q298 90 310 106 M276 104 Q266 82 254 88 M276 104 Q292 80 302 88" stroke="#3E6B5C" stroke-width="4" stroke-linecap="round"/>
+    <!-- Sandbags -->
+    <ellipse cx="96" cy="204" rx="28" ry="12" fill="#D8C49E" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="228" cy="208" rx="30" ry="12" fill="#D8C49E" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Hero Granodiorite Rosetta Stone with 3 Distinct Inscribed Registers -->
+    <g>
+      <path d="M104 38 L128 24 L208 28 L224 198 L194 212 L106 208 L94 128 Z" fill="#3B424A" stroke="#1B1815" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M196 28 L208 28 L224 198 L194 212 Z" fill="#2A3036"/>
+      <!-- Dividing grooves between Hieroglyphic, Demotic, and Greek bands -->
+      <line x1="102" y1="86" x2="210" y2="86" stroke="#D99B26" stroke-width="2.2"/>
+      <line x1="98" y1="146" x2="214" y2="146" stroke="#D99B26" stroke-width="2.2"/>
+      <!-- Band 1: Stylized Hieroglyphic Geometric Symbols -->
+      <path d="M122 46 H194 M118 58 H196 M114 70 H198" stroke="#E8D5B0" stroke-width="3" stroke-dasharray="6 5 12 4"/>
+      <!-- Band 2: Stylized Demotic Flowing Dashes -->
+      <path d="M110 100 H202 M108 112 H200 M108 124 H204 M110 136 H196" stroke="#D8C49E" stroke-width="2.2" stroke-dasharray="14 4 8 4"/>
+      <!-- Band 3: Stylized Classical Greek Register Lines -->
+      <path d="M112 160 H202 M112 172 H200 M114 184 H198 M116 196 H192" stroke="#E8D5B0" stroke-width="2" stroke-dasharray="8 3"/>
+    </g>
+    
+  </g>
+</svg>

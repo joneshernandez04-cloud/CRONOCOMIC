@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="revolucion_francesa">
+  <defs>
+    <pattern id="grain_revolucion_francesa" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.7" fill="#1B1815" fill-opacity="0.06"/>
+    </pattern>
+    <clipPath id="clip_revolucion_francesa">
+      <rect x="0" y="0" width="320" height="240"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip_revolucion_francesa)">
+    <rect x="0" y="0" width="320" height="240" fill="#EDE0C4"/>
+    <rect x="0" y="0" width="320" height="240" fill="url(#grain_revolucion_francesa)"/>
+    
+    <!-- Crisp Ligne Claire Smoke Plumes -->
+    <circle cx="212" cy="48" r="24" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="242" cy="40" r="30" fill="#E8D5B0" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="274" cy="54" r="22" fill="#FDF8EC" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Bastille Fortress Twin Medieval Stone Towers -->
+    <g>
+      <rect x="136" y="64" width="66" height="122" fill="#B79F7D" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="202" y="76" width="52" height="110" fill="#A68D6A" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="254" y="64" width="56" height="122" fill="#B79F7D" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Battlements -->
+      <rect x="132" y="54" width="74" height="14" fill="#D8C49E" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="250" y="54" width="64" height="14" fill="#D8C49E" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Arched Fortress Gate & Drawbridge -->
+      <path d="M210 186 V142 A18 18 0 0 1 246 142 V186 Z" fill="#1B1815"/>
+      <polygon points="204,186 252,186 266,204 190,204" fill="#7A5033" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <!-- Cobblestone Square -->
+    <rect x="0" y="186" width="320" height="54" fill="#9AA1A8" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- Raised French Tricolor Flag (1789) -->
+    <g>
+      <line x1="88" y1="36" x2="88" y2="216" stroke="#5C3A21" stroke-width="4.5"/>
+      <path d="M88 42 H118 V92 H88 Z" fill="#1E3A5F" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M118 42 H148 V92 H118 Z" fill="#FDF8EC" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M148 42 H178 V92 H148 Z" fill="#C84630" stroke="#1B1815" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <!-- Citizens in Foreground -->
+    
+      <g transform="translate(34,164)">
+        <circle cx="12" cy="10" r="6.5" fill="#E9BE96" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M4 58 L8 18 L18 18 L22 58 Z" fill="#8C5835" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M5 7 Q12 0 19 7 Z" fill="#C84630"/>
+      </g>
+      <g transform="translate(68,172)">
+        <circle cx="12" cy="10" r="6.5" fill="#E9BE96" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M4 58 L8 18 L18 18 L22 58 Z" fill="#C84630" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M5 7 Q12 0 19 7 Z" fill="#C84630"/>
+      </g>
+      <g transform="translate(114,164)">
+        <circle cx="12" cy="10" r="6.5" fill="#E9BE96" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M4 58 L8 18 L18 18 L22 58 Z" fill="#1E3A5F" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M5 7 Q12 0 19 7 Z" fill="#C84630"/>
+      </g>
+      <g transform="translate(152,172)">
+        <circle cx="12" cy="10" r="6.5" fill="#E9BE96" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M4 58 L8 18 L18 18 L22 58 Z" fill="#8C5835" stroke="#1B1815" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M5 7 Q12 0 19 7 Z" fill="#C84630"/>
+      </g>
+    
+  </g>
+</svg>
