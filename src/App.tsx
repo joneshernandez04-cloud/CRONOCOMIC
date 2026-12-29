@@ -11,12 +11,9 @@ import {
   loadRecentMatches,
   loadUserProfile,
   onAuthStateChanged,
-  registerRoomInFirestore,
-  saveMatchHistoryToFirestore,
   saveUserProfile,
   signInWithGoogle,
   signOutGoogle,
-  syncRoomStatusInFirestore,
   type StoredMatchRecord,
 } from './lib/firebase';
 import {
@@ -110,8 +107,6 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
   const [rulesOpen, setRulesOpen] = useState<boolean>(false);
 
   const socketRef = useRef<RoomSocketClient | null>(null);
-  const savedFinishedMatchRef = useRef<string | null>(null);
-  const lastSyncedRoomKeyRef = useRef<string | null>(null);
 
   // Subscribe to Firebase Auth state
   useEffect(() => {
@@ -181,13 +176,12 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
 
     if (stored && shouldRestore) {
       void apiVerifySession(stored)
-        .then(({ state }) => {
+        .then(({ state, wsTicket }) => {
           if (cancelled) return;
           setCredentials(stored);
           setRoomState(state);
           setErrorMessage(null);
-          savedFinishedMatchRef.current = null;
-          client.connect(stored);
+          client.connect(stored, wsTicket);
           if (window.location.search) {
             window.history.replaceState({}, '', window.location.pathname);
           }
@@ -213,66 +207,13 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
     };
   }, [initialRoomCode]);
 
-  // Sync optional Firestore public room metadata & match history when signed in
+  // Refresh recent official matches from server-authoritative store when a match finishes
   useEffect(() => {
-    if (!roomState || !credentials || !firebaseUser?.emailVerified) return;
-
-    const isHost = roomState.hostId === credentials.playerId;
-    const tiedIds = roomState.tiedWinnerIds ?? [];
-    const syncKey = `${roomState.roomCode}:${roomState.phase}:${roomState.players.length}:${roomState.roundNumber}:${roomState.winnerId ?? tiedIds.join(',')}`;
-
-    if (isHost && lastSyncedRoomKeyRef.current !== syncKey) {
-      lastSyncedRoomKeyRef.current = syncKey;
-      const winner = roomState.players.find((p) => p.id === roomState.winnerId);
-      const tiedNames = tiedIds
-        .map((id) => roomState.players.find((p) => p.id === id)?.nickname)
-        .filter((n): n is string => Boolean(n));
-      const uids = roomState.players
-        .map((p) => p.firebaseUid)
-        .filter((u): u is string => Boolean(u));
-      void syncRoomStatusInFirestore({
-        roomCode: roomState.roomCode,
-        status: roomState.phase,
-        playerCount: roomState.players.length,
-        roundNumber: roomState.roundNumber,
-        winnerNickname:
-          winner?.nickname ?? (tiedNames.length >= 2 ? `Empate: ${tiedNames.join(' y ')}` : ''),
-        participantUids: uids,
-      });
+    if (!roomState || !firebaseUser?.emailVerified) return;
+    if (roomState.phase === 'FINISHED') {
+      void loadRecentMatches(firebaseUser.uid).then(setRecentMatches).catch(() => {});
     }
-
-    if (roomState.phase === 'FINISHED' && (roomState.winnerId || tiedIds.length >= 2)) {
-      const finishKey = `${roomState.roomCode}_${roomState.createdAt}_${roomState.roundNumber}`;
-      if (savedFinishedMatchRef.current !== finishKey) {
-        savedFinishedMatchRef.current = finishKey;
-        const winner = roomState.players.find((p) => p.id === roomState.winnerId);
-        const tiedNames = tiedIds
-          .map((id) => roomState.players.find((p) => p.id === id)?.nickname)
-          .filter((n): n is string => Boolean(n));
-        const iWon =
-          roomState.winnerId === credentials.playerId || tiedIds.includes(credentials.playerId);
-        const record: StoredMatchRecord = {
-          matchId: `m_${roomState.roomCode}_${Date.now()}`,
-          roomCode: roomState.roomCode,
-          edition: roomState.edition,
-          winnerNickname:
-            winner?.nickname ??
-            (tiedNames.length >= 2 ? `Empate: ${tiedNames.join(' y ')}` : 'Campeón'),
-          playerCount: roomState.players.length,
-          roundsPlayed: Math.max(1, roomState.roundNumber),
-          timelineCount: Math.max(1, roomState.timeline.length),
-          hadTiebreaker: roomState.hadTiebreaker,
-        };
-        void saveMatchHistoryToFirestore(record).then(() => {
-          setRecentMatches((prev) => [record, ...prev].slice(0, 6));
-        });
-        void saveUserProfile(firebaseUser.uid, nickname, avatarId, {
-          played: 1,
-          won: iWon ? 1 : 0,
-        }).catch(() => {});
-      }
-    }
-  }, [roomState, credentials, firebaseUser, nickname, avatarId]);
+  }, [roomState?.phase, roomState?.roundNumber, firebaseUser]);
 
   const handleNicknameChange = useCallback((val: string) => {
     setNickname(val);
@@ -310,13 +251,16 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
     }
   };
 
-  const enterRoomSession = (creds: SessionCredentials, initialState: RoomPublicState) => {
+  const enterRoomSession = (
+    creds: SessionCredentials,
+    initialState: RoomPublicState,
+    wsTicket?: string
+  ) => {
     saveActiveSession(creds);
     setCredentials(creds);
     setRoomState(initialState);
     setErrorMessage(null);
-    savedFinishedMatchRef.current = null;
-    socketRef.current?.connect(creds);
+    socketRef.current?.connect(creds, wsTicket);
 
     // Clean invite query param without reload
     if (window.location.search) {
@@ -328,21 +272,17 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
     setBusy(true);
     setErrorMessage(null);
     try {
-      const { credentials: creds, state } = await apiCreateRoom({
+      const idToken = firebaseUser ? await firebaseUser.getIdToken() : null;
+      const { credentials: creds, state, wsTicket } = await apiCreateRoom({
         nickname: nickname.trim(),
         avatarId,
         edition,
-        firebaseUid: firebaseUser?.uid ?? null,
+        idToken,
       });
       if (firebaseUser?.emailVerified) {
         void saveUserProfile(firebaseUser.uid, nickname.trim(), avatarId).catch(() => {});
-        void registerRoomInFirestore({
-          roomCode: state.roomCode,
-          edition: state.edition,
-          hostNickname: nickname.trim(),
-        });
       }
-      enterRoomSession(creds, state);
+      enterRoomSession(creds, state, wsTicket);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'No se pudo crear la sala.');
     } finally {
@@ -354,16 +294,17 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
     setBusy(true);
     setErrorMessage(null);
     try {
-      const { credentials: creds, state } = await apiJoinRoom({
+      const idToken = firebaseUser ? await firebaseUser.getIdToken() : null;
+      const { credentials: creds, state, wsTicket } = await apiJoinRoom({
         roomCode,
         nickname: nickname.trim(),
         avatarId,
-        firebaseUid: firebaseUser?.uid ?? null,
+        idToken,
       });
       if (firebaseUser?.emailVerified) {
         void saveUserProfile(firebaseUser.uid, nickname.trim(), avatarId).catch(() => {});
       }
-      enterRoomSession(creds, state);
+      enterRoomSession(creds, state, wsTicket);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'No se pudo entrar en la sala.');
     } finally {
@@ -409,7 +350,6 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
 
   const handleRematch = () => {
     setErrorMessage(null);
-    savedFinishedMatchRef.current = null;
     socketRef.current?.send({
       type: 'REMATCH',
       actionId: generateActionId('rematch'),

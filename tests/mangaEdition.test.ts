@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import { WebSocket } from 'ws';
+import { fetchWsTicket, sendAuthRoomWithTicket } from './helpers/wsTicketHelper.ts';
 import {
   formatHistoricalYear,
   type RoomPublicState,
@@ -563,7 +564,7 @@ test('Servidor dual en vivo (REST + WebSockets): aislamiento estricto Classic vs
     });
     assert.equal(badRes.status, 400);
     const badBody = (await badRes.json()) as { code: string };
-    assert.equal(badBody.code, 'INVALID_EDITION');
+    assert.equal(badBody.code, 'INVALID_PAYLOAD');
 
     // 2. Create simultaneous Classic room and Manga room
     const classicRes = await fetch(`${baseUrl}/api/rooms`, {
@@ -575,6 +576,7 @@ test('Servidor dual en vivo (REST + WebSockets): aislamiento estricto Classic vs
     const classicRoom = (await classicRes.json()) as {
       credentials: SessionCredentials;
       state: RoomPublicState;
+      wsTicket: string;
     };
     assert.equal(classicRoom.state.edition, 'classic');
 
@@ -587,6 +589,7 @@ test('Servidor dual en vivo (REST + WebSockets): aislamiento estricto Classic vs
     const mangaRoom = (await mangaRes.json()) as {
       credentials: SessionCredentials;
       state: RoomPublicState;
+      wsTicket: string;
     };
     assert.equal(mangaRoom.state.edition, 'manga');
 
@@ -600,6 +603,7 @@ test('Servidor dual en vivo (REST + WebSockets): aislamiento estricto Classic vs
     const mangaJoined = (await mangaJoinRes.json()) as {
       credentials: SessionCredentials;
       state: RoomPublicState;
+      wsTicket: string;
     };
     assert.equal(mangaJoined.state.edition, 'manga', 'El invitado debe recibir automáticamente la edición Manga');
 
@@ -616,6 +620,7 @@ test('Servidor dual en vivo (REST + WebSockets): aislamiento estricto Classic vs
     const classicJoined = (await classicJoinRes.json()) as {
       credentials: SessionCredentials;
       state: RoomPublicState;
+      wsTicket: string;
     };
     assert.equal(classicJoined.state.edition, 'classic');
 
@@ -626,10 +631,10 @@ test('Servidor dual en vivo (REST + WebSockets): aislamiento estricto Classic vs
     const c2 = await connectWS(wsUrl);
     openSockets.push(m1.ws, m2.ws, c1.ws, c2.ws);
 
-    m1.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...mangaRoom.credentials }));
-    m2.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...mangaJoined.credentials }));
-    c1.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...classicRoom.credentials }));
-    c2.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...classicJoined.credentials }));
+    sendAuthRoomWithTicket(m1.ws, mangaRoom.credentials.roomCode, mangaRoom.wsTicket);
+    sendAuthRoomWithTicket(m2.ws, mangaJoined.credentials.roomCode, mangaJoined.wsTicket);
+    sendAuthRoomWithTicket(c1.ws, classicRoom.credentials.roomCode, classicRoom.wsTicket);
+    sendAuthRoomWithTicket(c2.ws, classicJoined.credentials.roomCode, classicJoined.wsTicket);
 
     await Promise.all([
       m2.waitFor((m) => m.type === 'ROOM_STATE' && m.state.players.length === 2),
@@ -722,7 +727,8 @@ test('Servidor dual en vivo (REST + WebSockets): aislamiento estricto Classic vs
 
     const m2Reconnect = await connectWS(wsUrl);
     openSockets.push(m2Reconnect.ws);
-    m2Reconnect.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...mangaJoined.credentials }));
+    const m2ReTicket = await fetchWsTicket(baseUrl, mangaJoined.credentials);
+    sendAuthRoomWithTicket(m2Reconnect.ws, mangaJoined.credentials.roomCode, m2ReTicket);
 
     const reconnectedState = await m2Reconnect.waitFor(
       (m) =>

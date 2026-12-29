@@ -2,13 +2,20 @@
   "release": "CRONOCOMIC 4.0 (v4.0.0)",
   "generatedAt": "2026-12-18T14:10:35.356Z",
   "summary": {
-    "totalCards": 72,
+    "totalCards": 105,
     "frozenCards30": 36,
     "expansionCards40": 36,
-    "jpgCount": 69,
+    "expansion33Cards": 33,
+    "jpgCount": 102,
     "svgCount": 3,
     "matchDeckSize": 55,
-    "excludedPerMatch": 17,
+    "excludedPerMatch": 50,
+    "previousRelease72Summary": {
+      "totalCards": 72,
+      "jpgCount": 69,
+      "svgCount": 3,
+      "excludedPerMatch": 17
+    },
     "orphanImagesCount": 0,
     "unreferencedPublicSvgsCount": 0,
     "descYearLeaks": [],

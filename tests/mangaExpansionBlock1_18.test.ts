@@ -33,9 +33,14 @@ const EXPECTED_HISTORICAL_CARDS_SHA256 =
 const EXPECTED_CATALOG_REGISTRY_SHA256 =
   '5d7102e50b1982574eff2e580ae5917f4bc4a865a69c6521c17920d3b6956bba';
 
+import { sha256CanonicalText, sha256ExactBytes } from './helpers/canonicalHash.ts';
+
 function sha256File(relPath: string): string {
-  const buf = fs.readFileSync(path.join(ROOT_DIR, relPath));
-  return crypto.createHash('sha256').update(buf).digest('hex');
+  const absPath = path.join(ROOT_DIR, relPath);
+  if (absPath.endsWith('.ts') || absPath.endsWith('.json') || absPath.endsWith('.txt')) {
+    return sha256CanonicalText(absPath);
+  }
+  return sha256ExactBytes(absPath);
 }
 
 const EXPECTED_DATED_15_MANIFEST = [

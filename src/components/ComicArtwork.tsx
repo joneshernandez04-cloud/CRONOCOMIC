@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { AvatarId, CardCategory, GameEdition } from '../../shared/types';
 import { resolveMangaArtAsset } from '../lib/mangaExpansionCandidateArtRegistry';
+import { CLASSIC_OPTIMIZED_ART } from '../lib/classicOptimizedArt';
 
 export const ASSET_IMAGES = {
   tableSurface: '/assets/ui/table_surface_2.svg',
@@ -1092,7 +1093,11 @@ export const CardIllustration: React.FC<{
   }
 
   const art = getCardArtAsset(illustrationId);
+  const optimized = CLASSIC_OPTIMIZED_ART[illustrationId];
   const meta = CATEGORY_META[category];
+  const sizesAttr = compact
+    ? '(max-width: 640px) 76px, 88px'
+    : '(max-width: 640px) 128px, 160px';
 
   return (
     <div
@@ -1112,6 +1117,20 @@ export const CardIllustration: React.FC<{
             {meta.label}
           </span>
         </div>
+      ) : optimized ? (
+        <picture className="w-full h-full block">
+          <source type="image/avif" srcSet={optimized.avif} sizes={sizesAttr} />
+          <source type="image/webp" srcSet={optimized.webp} sizes={sizesAttr} />
+          <img
+            src={art.src}
+            alt={title}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={() => setFailed(true)}
+            className={`w-full h-full block ${art.imgClass}`}
+          />
+        </picture>
       ) : (
         <img
           src={art.src}

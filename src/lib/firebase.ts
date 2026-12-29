@@ -11,7 +11,6 @@ import {
   collection,
   doc,
   getDoc,
-  getDocFromServer,
   getDocs,
   getFirestore,
   limit,
@@ -43,17 +42,6 @@ export interface FirestoreErrorInfo {
   error: string;
   operationType: OperationType;
   path: string | null;
-  authInfo: {
-    userId?: string | null;
-    email?: string | null;
-    emailVerified?: boolean | null;
-    isAnonymous?: boolean | null;
-    tenantId?: string | null;
-    providerInfo?: {
-      providerId?: string | null;
-      email?: string | null;
-    }[];
-  };
 }
 
 export function handleFirestoreError(
@@ -61,37 +49,24 @@ export function handleFirestoreError(
   operationType: OperationType,
   path: string | null
 ): never {
+  // Do NOT log user email, UID, or tokens in routine error output (SEC-009)
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
-      providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
-          providerId: provider.providerId,
-          email: provider.email,
-        })) || [],
-    },
     operationType,
     path,
   };
-  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  console.error('Firestore Error:', errInfo.operationType, errInfo.path ?? 'unknown');
   throw new Error(JSON.stringify(errInfo));
 }
 
-async function testConnection() {
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
-    }
-  }
+/**
+ * Safe lightweight connectivity check using browser online state instead of
+ * querying a denied Firestore document path (SEC-010).
+ */
+export function isClientOnline(): boolean {
+  if (typeof navigator === 'undefined') return true;
+  return navigator.onLine !== false;
 }
-void testConnection();
 
 export { onAuthStateChanged };
 
@@ -156,8 +131,7 @@ export async function loadUserProfile(uid: string): Promise<StoredUserProfile | 
 export async function saveUserProfile(
   uid: string,
   nickname: string,
-  avatarId: AvatarId,
-  incrementStats?: { played?: number; won?: number }
+  avatarId: AvatarId
 ): Promise<void> {
   const currentUser = auth.currentUser;
   if (!currentUser || currentUser.uid !== uid || !currentUser.emailVerified) return;
@@ -180,14 +154,10 @@ export async function saveUserProfile(
         updatedAt: serverTimestamp(),
       });
     } else {
-      const prev = snap.data();
-      const nextPlayed = Math.min(100000, Number(prev.gamesPlayed || 0) + (incrementStats?.played || 0));
-      const nextWon = Math.min(nextPlayed, Number(prev.gamesWon || 0) + (incrementStats?.won || 0));
+      // Cosmetic profile fields only; stats (gamesPlayed/gamesWon) are strictly server-authoritative (SEC-003)
       await updateDoc(ref, {
         nickname: cleanNick,
         avatarId: cleanAvatar,
-        gamesPlayed: nextPlayed,
-        gamesWon: nextWon,
         updatedAt: serverTimestamp(),
       });
     }

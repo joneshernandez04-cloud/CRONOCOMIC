@@ -147,7 +147,7 @@ export const ComicCard: React.FC<ComicCardProps> = ({
           edition={isManga ? 'manga' : 'classic'}
           franchise={card.franchise}
           compact={isOpponent}
-          eager={!isOpponent}
+          eager={variant === 'hand'}
         />
       </div>
 
