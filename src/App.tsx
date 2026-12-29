@@ -8,17 +8,17 @@ import type {
 } from '../shared/types';
 import {
   auth,
-  loadRecentMatches,
-  loadUserProfile,
   onAuthStateChanged,
-  saveUserProfile,
   signInWithGoogle,
   signOutGoogle,
   type StoredMatchRecord,
 } from './lib/firebase';
 import {
   apiCreateRoom,
+  apiGetMyMatches,
+  apiGetMyProfile,
   apiJoinRoom,
+  apiUpdateMyProfile,
   apiVerifySession,
   clearActiveSession,
   generateActionId,
@@ -115,9 +115,10 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
       setAuthLoading(false);
       if (user) {
         try {
+          const idToken = await user.getIdToken();
           const [profile, matches] = await Promise.all([
-            loadUserProfile(user.uid),
-            loadRecentMatches(user.uid),
+            apiGetMyProfile(idToken),
+            apiGetMyMatches(idToken, 6),
           ]);
           if (profile) {
             setNickname(profile.nickname);
@@ -207,11 +208,15 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
     };
   }, [initialRoomCode]);
 
-  // Refresh recent official matches from server-authoritative store when a match finishes
+  // Refresh recent official matches from Neon API when a match finishes
   useEffect(() => {
     if (!roomState || !firebaseUser?.emailVerified) return;
     if (roomState.phase === 'FINISHED') {
-      void loadRecentMatches(firebaseUser.uid).then(setRecentMatches).catch(() => {});
+      void firebaseUser
+        .getIdToken()
+        .then((idToken) => apiGetMyMatches(idToken, 6))
+        .then(setRecentMatches)
+        .catch(() => {});
     }
   }, [roomState?.phase, roomState?.roundNumber, firebaseUser]);
 
@@ -279,8 +284,8 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
         edition,
         idToken,
       });
-      if (firebaseUser?.emailVerified) {
-        void saveUserProfile(firebaseUser.uid, nickname.trim(), avatarId).catch(() => {});
+      if (idToken) {
+        void apiUpdateMyProfile(idToken, nickname.trim(), avatarId).catch(() => {});
       }
       enterRoomSession(creds, state, wsTicket);
     } catch (err) {
@@ -301,8 +306,8 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
         avatarId,
         idToken,
       });
-      if (firebaseUser?.emailVerified) {
-        void saveUserProfile(firebaseUser.uid, nickname.trim(), avatarId).catch(() => {});
+      if (idToken) {
+        void apiUpdateMyProfile(idToken, nickname.trim(), avatarId).catch(() => {});
       }
       enterRoomSession(creds, state, wsTicket);
     } catch (err) {

@@ -9,6 +9,64 @@ import type {
 
 export type ConnectionStatus = 'DISCONNECTED' | 'CONNECTING' | 'CONNECTED' | 'RECONNECTING';
 
+export interface ApiUserProfile {
+  uid: string;
+  nickname: string;
+  avatarId: AvatarId;
+  gamesPlayed: number;
+  gamesWon: number;
+}
+
+export interface ApiMatchRecord {
+  matchId: string;
+  roomCode: string;
+  edition: GameEdition;
+  winnerNickname: string;
+  playerCount: number;
+  roundsPlayed: number;
+  timelineCount: number;
+  hadTiebreaker: boolean;
+}
+
+export async function apiGetMyProfile(idToken: string): Promise<ApiUserProfile | null> {
+  const res = await fetch('/api/me/profile', {
+    headers: { Authorization: `Bearer ${idToken}` },
+  });
+  if (!res.ok) return null;
+  const data = (await res.json()) as { profile?: ApiUserProfile | null };
+  return data.profile ?? null;
+}
+
+export async function apiUpdateMyProfile(
+  idToken: string,
+  nickname: string,
+  avatarId: AvatarId
+): Promise<ApiUserProfile | null> {
+  const res = await fetch('/api/me/profile', {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: JSON.stringify({ nickname, avatarId }),
+  });
+  if (!res.ok) return null;
+  const data = (await res.json()) as { profile?: ApiUserProfile | null };
+  return data.profile ?? null;
+}
+
+export async function apiGetMyMatches(
+  idToken: string,
+  limit = 6
+): Promise<ApiMatchRecord[]> {
+  const res = await fetch(`/api/me/matches?limit=${encodeURIComponent(String(limit))}`, {
+    headers: { Authorization: `Bearer ${idToken}` },
+  });
+  if (!res.ok) return [];
+  const data = (await res.json()) as { matches?: ApiMatchRecord[] };
+  return Array.isArray(data.matches) ? data.matches : [];
+}
+
 export async function apiCreateRoom(params: {
   nickname: string;
   avatarId: AvatarId;
