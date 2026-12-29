@@ -1,5 +1,7 @@
 import type {
   AvatarId,
+  FinishReason,
+  GameEdition,
   GamePhase,
   LastMoveResult,
   PlayerPublicState,
@@ -8,7 +10,7 @@ import type {
   RoomPublicState,
   TiebreakerOutcome,
 } from '../../shared/types.ts';
-import type { HistoricalCardRecord } from '../data/historicalCards.ts';
+import type { DeckCardRecord } from '../data/catalogRegistry.ts';
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 6;
@@ -23,14 +25,16 @@ export interface ServerPlayer {
   sessionToken: string;
   ready: boolean;
   connected: boolean;
+  leftVoluntarily: boolean;
   eliminated: boolean;
   seatIndex: number;
-  hand: HistoricalCardRecord[];
+  hand: DeckCardRecord[];
   tiebreakerOutcome: TiebreakerOutcome;
 }
 
 export interface ServerRoomState {
   roomCode: string;
+  edition: GameEdition;
   version: number;
   phase: GamePhase;
   hostId: string;
@@ -42,15 +46,17 @@ export interface ServerRoomState {
   turnPointer: number;
   roundNumber: number;
   tiebreakerRound: number;
-  timeline: HistoricalCardRecord[];
-  drawPile: HistoricalCardRecord[];
-  discardPile: HistoricalCardRecord[];
-  lastDiscardedCard: HistoricalCardRecord | null;
+  timeline: DeckCardRecord[];
+  drawPile: DeckCardRecord[];
+  discardPile: DeckCardRecord[];
+  lastDiscardedCard: DeckCardRecord | null;
   lastMove: LastMoveResult | null;
   winnerId: string | null;
+  tiedWinnerIds: string[];
+  finishReason: FinishReason | null;
   hadTiebreaker: boolean;
   processedActionIds: Set<string>;
-  deckTemplate: HistoricalCardRecord[];
+  deckTemplate: DeckCardRecord[];
   createdAt: number;
 }
 
@@ -78,19 +84,22 @@ export function shuffleCards<T>(items: readonly T[], rng: RngFn = Math.random): 
 }
 
 /**
- * Strips ALL secret date/certainty/source information so unrevealed cards NEVER leak years to any client.
+ * Strips ALL secret date/certainty/source/continuity information so unrevealed cards NEVER leak years to any client.
  */
-export function toPublicCard(card: HistoricalCardRecord): PublicCard {
-  return {
+export function toPublicCard(card: DeckCardRecord): PublicCard {
+  const pub: PublicCard = {
     id: card.id,
     title: card.title,
     description: card.description,
     category: card.category,
     illustrationId: card.illustrationId,
   };
+  if (card.edition !== undefined) pub.edition = card.edition;
+  if (card.franchise !== undefined) pub.franchise = card.franchise;
+  return pub;
 }
 
-export function toRevealedCard(card: HistoricalCardRecord): RevealedCard {
+export function toRevealedCard(card: DeckCardRecord): RevealedCard {
   const revealed: RevealedCard = {
     id: card.id,
     title: card.title,
@@ -100,9 +109,17 @@ export function toRevealedCard(card: HistoricalCardRecord): RevealedCard {
     year: card.year,
     source: card.source,
   };
+  if (card.edition !== undefined) revealed.edition = card.edition;
+  if (card.franchise !== undefined) revealed.franchise = card.franchise;
+  if (card.workOrContinuity !== undefined) revealed.workOrContinuity = card.workOrContinuity;
+  if (card.calendarSystem !== undefined) revealed.calendarSystem = card.calendarSystem;
+  if (card.nativeDateLabel !== undefined) revealed.nativeDateLabel = card.nativeDateLabel;
   if (card.dateApproximate !== undefined) revealed.dateApproximate = card.dateApproximate;
   if (card.dateCertainty !== undefined) revealed.dateCertainty = card.dateCertainty;
+  if (card.dateRange !== undefined) revealed.dateRange = card.dateRange;
   if (card.sourceUrl !== undefined) revealed.sourceUrl = card.sourceUrl;
+  if (card.primaryReference !== undefined) revealed.primaryReference = card.primaryReference;
+  if (card.continuityNotes !== undefined) revealed.continuityNotes = card.continuityNotes;
   if (card.historicalQualification !== undefined) {
     revealed.historicalQualification = card.historicalQualification;
   }
@@ -135,6 +152,7 @@ export function sanitizeRoomForClient(room: ServerRoomState): RoomPublicState {
 
   return {
     roomCode: room.roomCode,
+    edition: room.edition,
     version: room.version,
     phase: room.phase,
     hostId: room.hostId,
@@ -149,6 +167,8 @@ export function sanitizeRoomForClient(room: ServerRoomState): RoomPublicState {
     lastDiscardedCard: room.lastDiscardedCard ? toRevealedCard(room.lastDiscardedCard) : null,
     lastMove: room.lastMove,
     winnerId: room.winnerId,
+    tiedWinnerIds: [...room.tiedWinnerIds],
+    finishReason: room.finishReason,
     hadTiebreaker: room.hadTiebreaker,
     createdAt: room.createdAt,
   };
@@ -165,7 +185,8 @@ export interface NewPlayerInput {
 export function createRoomState(
   roomCode: string,
   hostInput: NewPlayerInput,
-  deckTemplate: HistoricalCardRecord[]
+  deckTemplate: DeckCardRecord[],
+  edition: GameEdition = 'classic'
 ): ServerRoomState {
   if (deckTemplate.length < MAX_PLAYERS * INITIAL_HAND_SIZE + 1) {
     throw new GameRuleError(
@@ -182,6 +203,7 @@ export function createRoomState(
     sessionToken: hostInput.sessionToken,
     ready: true,
     connected: true,
+    leftVoluntarily: false,
     eliminated: false,
     seatIndex: 0,
     hand: [],
@@ -190,6 +212,7 @@ export function createRoomState(
 
   return {
     roomCode,
+    edition,
     version: 1,
     phase: 'LOBBY',
     hostId: hostPlayer.id,
@@ -205,6 +228,8 @@ export function createRoomState(
     lastDiscardedCard: null,
     lastMove: null,
     winnerId: null,
+    tiedWinnerIds: [],
+    finishReason: null,
     hadTiebreaker: false,
     processedActionIds: new Set<string>(),
     deckTemplate: deckTemplate.map((c) => ({ ...c })),
@@ -238,6 +263,7 @@ export function addPlayerToRoom(room: ServerRoomState, input: NewPlayerInput): S
     sessionToken: input.sessionToken,
     ready: false,
     connected: true,
+    leftVoluntarily: false,
     eliminated: false,
     seatIndex: room.players.length,
     hand: [],
@@ -250,6 +276,29 @@ export function addPlayerToRoom(room: ServerRoomState, input: NewPlayerInput): S
 }
 
 export function removePlayerFromLobby(room: ServerRoomState, playerId: string): boolean {
+  if (room.phase === 'FINISHED') {
+    const player = room.players.find((p) => p.id === playerId);
+    if (player) {
+      player.connected = false;
+      player.leftVoluntarily = true;
+    }
+
+    const eligibleRemaining = room.players.filter((p) => !p.leftVoluntarily);
+    if (eligibleRemaining.length === 0) {
+      room.version += 1;
+      return true; // All participants left voluntarily after finish -> close room
+    }
+
+    if (room.hostId === playerId) {
+      const nextHost =
+        eligibleRemaining.find((p) => p.connected) ?? eligibleRemaining[0];
+      room.hostId = nextHost.id;
+    }
+
+    room.version += 1;
+    return false;
+  }
+
   if (room.phase !== 'LOBBY') {
     // During an active game, mark player disconnected rather than destroying seat order
     const player = room.players.find((p) => p.id === playerId);
@@ -345,7 +394,7 @@ export function buildClockwiseOrder(
 export function drawCardFromDeck(
   room: ServerRoomState,
   rng: RngFn = Math.random
-): { card: HistoricalCardRecord | null; reshuffled: boolean } {
+): { card: DeckCardRecord | null; reshuffled: boolean } {
   let reshuffled = false;
 
   if (room.drawPile.length === 0 && room.discardPile.length > 0) {
@@ -406,6 +455,8 @@ export function startGame(
   room.lastDiscardedCard = null;
   room.lastMove = null;
   room.winnerId = null;
+  room.tiedWinnerIds = [];
+  room.finishReason = null;
   room.hadTiebreaker = false;
   room.tiebreakerRound = 0;
 
@@ -414,6 +465,7 @@ export function startGame(
   for (const player of room.players) {
     player.hand = [];
     player.eliminated = false;
+    player.leftVoluntarily = false;
     player.tiebreakerOutcome = null;
   }
 
@@ -452,7 +504,7 @@ export function startGame(
  * Equal years automatically pass when placed immediately to the left or right of the matching year!
  */
 export function validateChronologicalPlacement(
-  timeline: readonly Pick<HistoricalCardRecord, 'year'>[],
+  timeline: readonly Pick<DeckCardRecord, 'year'>[],
   cardYear: number,
   insertIndex: number
 ): boolean {
@@ -462,6 +514,26 @@ export function validateChronologicalPlacement(
   const leftYear = insertIndex > 0 ? timeline[insertIndex - 1].year : -Infinity;
   const rightYear = insertIndex < timeline.length ? timeline[insertIndex].year : Infinity;
   return leftYear <= cardYear && cardYear <= rightYear;
+}
+
+function finishAsTiebreakerDraw(room: ServerRoomState, contenderIds: string[]): void {
+  const contenderSet = new Set(contenderIds);
+  for (const p of room.players) {
+    if (contenderSet.has(p.id)) {
+      p.eliminated = false;
+      p.hand = [];
+    } else {
+      p.eliminated = true;
+      p.tiebreakerOutcome = null;
+    }
+  }
+  room.phase = 'FINISHED';
+  room.winnerId = null;
+  room.tiedWinnerIds = [...contenderIds];
+  room.finishReason = 'TIEBREAKER_DECK_EXHAUSTED';
+  room.hadTiebreaker = true;
+  room.roundTurnOrder = [];
+  room.turnPointer = 0;
 }
 
 function dealTiebreakerCards(room: ServerRoomState, contenderIds: string[], rng: RngFn): boolean {
@@ -493,6 +565,8 @@ function resolveEndOfNormalRound(room: ServerRoomState, rng: RngFn): boolean {
     // Single winner!
     room.phase = 'FINISHED';
     room.winnerId = emptiedPlayers[0].id;
+    room.tiedWinnerIds = [];
+    room.finishReason = 'NORMAL';
     room.roundTurnOrder = [];
     room.turnPointer = 0;
     return false;
@@ -507,11 +581,20 @@ function resolveEndOfNormalRound(room: ServerRoomState, rng: RngFn): boolean {
     }
   }
 
+  const orderedContenders = buildClockwiseOrder(room.players, room.startingPlayerId, contenderSet);
+  const availableCards = room.drawPile.length + room.discardPile.length;
+
+  // Never enter TIEBREAKER with empty hands if legal cards across draw + discard cannot supply every contender
+  if (availableCards < orderedContenders.length) {
+    finishAsTiebreakerDraw(room, orderedContenders);
+    return false;
+  }
+
   room.phase = 'TIEBREAKER';
   room.hadTiebreaker = true;
   room.tiebreakerRound = 1;
   room.roundNumber += 1;
-  room.roundTurnOrder = buildClockwiseOrder(room.players, room.startingPlayerId, contenderSet);
+  room.roundTurnOrder = orderedContenders;
   room.turnPointer = 0;
 
   return dealTiebreakerCards(room, room.roundTurnOrder, rng);
@@ -532,6 +615,8 @@ function resolveEndOfTiebreakerRound(room: ServerRoomState, rng: RngFn): boolean
     }
     room.phase = 'FINISHED';
     room.winnerId = succeeded[0].id;
+    room.tiedWinnerIds = [];
+    room.finishReason = 'TIEBREAKER';
     room.roundTurnOrder = [];
     room.turnPointer = 0;
     return false;
@@ -550,9 +635,18 @@ function resolveEndOfTiebreakerRound(room: ServerRoomState, rng: RngFn): boolean
   }
 
   const nextSet = new Set(nextContenderIds);
+  const orderedNext = buildClockwiseOrder(room.players, room.startingPlayerId, nextSet);
+  const availableCards = room.drawPile.length + room.discardPile.length;
+
+  // Definitive deck exhaustion across draw + discard: end cleanly in official shared tie instead of deadlocking
+  if (availableCards < orderedNext.length) {
+    finishAsTiebreakerDraw(room, orderedNext);
+    return false;
+  }
+
   room.tiebreakerRound += 1;
   room.roundNumber += 1;
-  room.roundTurnOrder = buildClockwiseOrder(room.players, room.startingPlayerId, nextSet);
+  room.roundTurnOrder = orderedNext;
   room.turnPointer = 0;
 
   return dealTiebreakerCards(room, room.roundTurnOrder, rng);
@@ -684,13 +778,26 @@ export function resetRoomForRematch(
   room.lastDiscardedCard = null;
   room.lastMove = null;
   room.winnerId = null;
+  room.tiedWinnerIds = [];
+  room.finishReason = null;
   room.hadTiebreaker = false;
 
-  for (const p of room.players) {
+  // Exclude players who voluntarily abandoned the room after the match finished
+  room.players = room.players.filter((p) => !p.leftVoluntarily);
+  room.players.forEach((p, idx) => {
+    p.seatIndex = idx;
     p.hand = [];
     p.eliminated = false;
+    p.leftVoluntarily = false;
     p.tiebreakerOutcome = null;
     p.ready = p.id === room.hostId;
+  });
+
+  if (
+    room.players.length > 0 &&
+    !room.players.some((p) => p.id === room.startingPlayerId)
+  ) {
+    room.startingPlayerId = room.hostId;
   }
 
   room.processedActionIds.add(actionId);

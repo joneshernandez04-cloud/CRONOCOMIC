@@ -23,7 +23,7 @@ import {
   where,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
-import type { AvatarId, GamePhase } from '../../shared/types';
+import type { AvatarId, GameEdition, GamePhase } from '../../shared/types';
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -122,6 +122,10 @@ function safeAvatar(raw: string): AvatarId {
   return VALID_AVATARS.has(raw) ? (raw as AvatarId) : 'explorer';
 }
 
+function safeEdition(raw: unknown): GameEdition {
+  return raw === 'manga' ? 'manga' : 'classic';
+}
+
 export interface StoredUserProfile {
   uid: string;
   nickname: string;
@@ -194,6 +198,7 @@ export async function saveUserProfile(
 
 export async function registerRoomInFirestore(params: {
   roomCode: string;
+  edition: GameEdition;
   hostNickname: string;
 }): Promise<void> {
   const user = auth.currentUser;
@@ -204,6 +209,7 @@ export async function registerRoomInFirestore(params: {
   try {
     await setDoc(doc(db, 'rooms', params.roomCode), {
       roomCode: params.roomCode,
+      edition: safeEdition(params.edition),
       hostUid: user.uid,
       hostNickname: clampNickname(params.hostNickname),
       status: 'LOBBY',
@@ -265,6 +271,7 @@ export async function syncRoomStatusInFirestore(params: {
 export interface StoredMatchRecord {
   matchId: string;
   roomCode: string;
+  edition: GameEdition;
   winnerNickname: string;
   playerCount: number;
   roundsPlayed: number;
@@ -284,10 +291,11 @@ export async function saveMatchHistoryToFirestore(record: StoredMatchRecord): Pr
       matchId: record.matchId,
       ownerUid: user.uid,
       roomCode: record.roomCode,
+      edition: safeEdition(record.edition),
       winnerNickname: clampNickname(record.winnerNickname),
       playerCount: Math.max(2, Math.min(6, record.playerCount)),
       roundsPlayed: Math.max(1, Math.min(100, record.roundsPlayed)),
-      timelineCount: Math.max(1, Math.min(40, record.timelineCount)),
+      timelineCount: Math.max(1, Math.min(55, record.timelineCount)),
       hadTiebreaker: Boolean(record.hadTiebreaker),
       createdAt: serverTimestamp(),
     });
@@ -316,6 +324,7 @@ export async function loadRecentMatches(uid: string): Promise<StoredMatchRecord[
       return {
         matchId: String(data.matchId),
         roomCode: String(data.roomCode),
+        edition: safeEdition(data.edition),
         winnerNickname: String(data.winnerNickname),
         playerCount: Number(data.playerCount || 2),
         roundsPlayed: Number(data.roundsPlayed || 1),

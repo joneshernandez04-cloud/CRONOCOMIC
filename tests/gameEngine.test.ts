@@ -66,13 +66,13 @@ function setupThreePlayerRoom(deck: HistoricalCardRecord[] = makeDeck(36)): Serv
   return room;
 }
 
-test('Catálogo maestro CRONOCOMIC 4.0: 72 cartas únicas (36 congeladas + 36 nuevas verificadas)', () => {
+test('Catálogo maestro CRONOCOMIC 4.0: 105 cartas únicas (36 congeladas + 36 expansión 4.0 + 33 expansión 33)', () => {
   const cards = getMasterDeckCards();
-  assert.equal(cards.length, 72);
+  assert.equal(cards.length, 105);
   const ids = new Set(cards.map((c) => c.id));
   const titles = new Set(cards.map((c) => c.title.toLowerCase()));
-  assert.equal(ids.size, 72, 'Todos los IDs deben ser únicos');
-  assert.equal(titles.size, 72, 'Todos los títulos deben ser únicos');
+  assert.equal(ids.size, 105, 'Todos los IDs deben ser únicos');
+  assert.equal(titles.size, 105, 'Todos los títulos deben ser únicos');
 
   for (const c of cards) {
     assert.ok(c.title.length >= 4);
@@ -87,9 +87,9 @@ test('Catálogo maestro CRONOCOMIC 4.0: 72 cartas únicas (36 congeladas + 36 nu
   assert.equal(originals[0].id, 'piramide_guiza');
   assert.equal(originals[35].id, 'world_wide_web');
 
-  // All 36 new expansion cards must include individual source URL, certainty, qualification, and rationale
+  // All 69 expansion cards (36 expansión 4.0 + 33 expansión 33) must include individual source URL, certainty, qualification, and rationale
   const expansion = cards.slice(36);
-  assert.equal(expansion.length, 36);
+  assert.equal(expansion.length, 69);
   for (const c of expansion) {
     assert.ok(c.sourceUrl && c.sourceUrl.startsWith('https://'), `Falta sourceUrl válido en ${c.id}`);
     assert.ok(c.dateCertainty, `Falta dateCertainty en ${c.id}`);
@@ -434,9 +434,9 @@ test('Protección estricta de fechas ocultas: cero filtración de año, certeza 
   assert.equal('deckTemplate' in publicState, false);
 });
 
-test('Regla de 55 cartas por partida: selección aleatoria uniforme de 55 únicas de 72 (2 a 6 jugadores) y nueva selección en revancha', () => {
+test('Regla de 55 cartas por partida: selección aleatoria uniforme de 55 únicas de 105 (2 a 6 jugadores) y nueva selección en revancha', () => {
   const master = getMasterDeckCards();
-  assert.equal(master.length, 72);
+  assert.equal(master.length, 105);
   assert.equal(MATCH_DECK_SIZE, 55);
 
   // 1. Verify exact 55-card inclusive pool for every valid player count (2, 3, 4, 5, 6)
@@ -471,10 +471,10 @@ test('Regla de 55 cartas por partida: selección aleatoria uniforme de 55 única
     assert.equal(uniqueIds.size, 55, `Las 55 cartas con ${playerCount} jugadores deben ser únicas`);
     assert.equal(room.timeline.length, 1);
     assert.equal(room.drawPile.length, 55 - 1 - playerCount * 4);
-    assert.equal(room.deckTemplate.length, 72, 'La colección global de 72 cartas nunca se modifica');
+    assert.equal(room.deckTemplate.length, 105, 'La colección global de 105 cartas nunca se modifica');
   }
 
-  // 2. Verify uniform random selection across 200 simulated matches (all 72 cards selected with ~76.4% frequency)
+  // 2. Verify uniform random selection across 200 simulated matches (all 105 cards selected with ~52.4% frequency)
   const counts = new Map<string, number>();
   for (const c of master) counts.set(c.id, 0);
 
@@ -498,15 +498,15 @@ test('Regla de 55 cartas por partida: selección aleatoria uniforme de 55 única
     }
   }
 
-  // Expected count per card = 200 * (55/72) ≈ 152.78. Every single card must appear with healthy uniform frequency.
+  // Expected count per card = 200 * (55/105) ≈ 104.76 (σ ≈ 7.06). Every single card must appear with healthy uniform frequency.
   for (const [id, count] of counts.entries()) {
     assert.ok(
-      count >= 115 && count <= 190,
+      count >= 70 && count <= 140,
       `Selección no uniforme detectada en ${id}: apareció ${count}/200 veces`
     );
   }
 
-  // 3. Verify rematch generates a brand-new independent 55-card subset without mutating the 72-card catalog
+  // 3. Verify rematch generates a brand-new independent 55-card subset without mutating the 105-card catalog
   const rematchRoom = setupThreePlayerRoom(master);
   startGame(rematchRoom, 'p1', 'match_1', rng);
   const firstSubset = new Set([
@@ -530,7 +530,7 @@ test('Regla de 55 cartas por partida: selección aleatoria uniforme de 55 única
     ...rematchRoom.drawPile.map((c) => c.id),
   ]);
   assert.equal(secondSubset.size, 55);
-  assert.equal(rematchRoom.deckTemplate.length, 72);
+  assert.equal(rematchRoom.deckTemplate.length, 105);
 
   let differences = 0;
   for (const id of secondSubset) {

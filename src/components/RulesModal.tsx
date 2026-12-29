@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 
 interface RulesModalProps {
@@ -7,31 +7,78 @@ interface RulesModalProps {
 }
 
 export const RulesModal: React.FC<RulesModalProps> = ({ open, onClose }) => {
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const wasOpenRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      triggerRef.current =
+        typeof document !== 'undefined' && document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+      const frame = window.requestAnimationFrame(() => {
+        closeBtnRef.current?.focus({ preventScroll: true });
+      });
+      wasOpenRef.current = true;
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    if (!open && wasOpenRef.current) {
+      wasOpenRef.current = false;
+      const trigger = triggerRef.current;
+      triggerRef.current = null;
+      if (trigger && trigger.isConnected) {
+        window.requestAnimationFrame(() => {
+          trigger.focus({ preventScroll: true });
+        });
+      }
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#1B1815]/75 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[60] bg-[#1B1815]/75 flex items-center justify-center p-2 sm:p-4 [padding-top:max(0.5rem,env(safe-area-inset-top))] [padding-bottom:max(0.5rem,env(safe-area-inset-bottom))]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="rules-modal-title"
+      onClick={onClose}
     >
-      <div className="comic-panel bg-[#FDF8EC] max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
-        <div className="riso-ochre border-b-[2.5px] border-[#1B1815] px-5 py-4 flex items-center justify-between gap-4">
-          <h2 id="rules-modal-title" className="font-comic text-3xl text-[#1B1815] leading-none">
+      <div
+        className="comic-panel bg-[#FDF8EC] max-w-2xl w-full max-h-[calc(100dvh-1rem)] sm:max-h-[min(88dvh,calc(100dvh-2rem))] flex flex-col overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="shrink-0 riso-ochre border-b-[2.5px] border-[#1B1815] px-4 sm:px-5 py-3 sm:py-4 flex items-center justify-between gap-4">
+          <h2 id="rules-modal-title" className="font-comic text-2xl sm:text-3xl text-[#1B1815] leading-none">
             REGLAS OFICIALES DE CRONOCOMIC
           </h2>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            className="comic-btn bg-[#FDF8EC] p-2 rounded-md"
+            className="comic-btn bg-[#FDF8EC] p-2 rounded-md cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1B1815]"
             aria-label="Cerrar reglas"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm text-[#1B1815] leading-relaxed">
+        <div className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto overflow-x-hidden comic-scroll space-y-4 text-sm text-[#1B1815] leading-relaxed">
           <div>
             <h3 className="font-comic text-xl text-[#C84630]">1. Preparación de la mesa</h3>
             <p className="font-medium">

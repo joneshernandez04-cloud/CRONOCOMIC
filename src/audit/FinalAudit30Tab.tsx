@@ -128,6 +128,7 @@ function buildTablePresetRoom(presetIndex: 0 | 1 | 2): {
 
   const room: RoomPublicState = {
     roomCode: `QA30-${presetIndex + 1}`,
+    edition: 'classic',
     phase: 'PLAYING',
     hostId: 'qa-p1',
     startingPlayerId: 'qa-p1',

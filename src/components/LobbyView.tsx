@@ -54,14 +54,19 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
     }
   };
 
+  const isManga = room.edition === 'manga';
   const shareUrl = `${window.location.origin}${window.location.pathname}?sala=${room.roomCode}`;
 
   return (
-    <div className="min-h-screen halftone-paper flex flex-col">
+    <div className={`min-h-screen flex flex-col ${isManga ? 'manga-paper' : 'halftone-paper'}`}>
       {/* Top Bar */}
-      <header className="w-full border-b-[2.5px] border-[#1B1815] bg-[#FDF8EC] px-4 sm:px-8 py-3">
+      <header
+        className={`w-full border-b-[2.5px] px-4 sm:px-8 py-3 ${
+          isManga ? 'border-[#111111] bg-[#FAF9F6]' : 'border-[#1B1815] bg-[#FDF8EC]'
+        }`}
+      >
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-          <CronocomicLogo size="sm" />
+          <CronocomicLogo size="sm" edition={room.edition} />
 
           <div className="flex items-center gap-2 sm:gap-3">
             <button
@@ -97,21 +102,37 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
         )}
 
         {/* Invitation Banner */}
-        <section className="comic-panel bg-[#FDF8EC] p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-5">
+        <section
+          className={`${
+            isManga ? 'manga-panel-gold bg-[#FAF9F6]' : 'comic-panel bg-[#FDF8EC]'
+          } p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-5`}
+        >
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-[#1E3A5F] mb-1">
-              Sala privada · 2 a 6 jugadores
+            <p
+              className={`text-xs font-extrabold uppercase tracking-[0.1em] mb-1 ${
+                isManga ? 'text-[#8A6508]' : 'text-[#1E3A5F]'
+              }`}
+            >
+              {isManga
+                ? 'CRONOCOMIC MANGA · 152 cartas (calendarios originales) · 2 a 6 jugadores'
+                : 'Sala privada · 2 a 6 jugadores'}
             </p>
             <h1 className="font-comic text-3xl sm:text-4xl text-[#1B1815] leading-none">
               INVITA A TUS AMIGOS A LA MESA
             </h1>
             <p className="text-sm font-medium text-[#1B1815]/80 mt-1">
-              Comparte el código o el enlace directo para sentarse juntos en tiempo real.
+              {isManga
+                ? 'Quien se una con este código entrará automáticamente en la edición CRONOCOMIC MANGA.'
+                : 'Comparte el código o el enlace directo para sentarse juntos en tiempo real.'}
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-            <div className="comic-panel-sm riso-ochre px-5 py-2.5 text-center w-full sm:w-auto">
+            <div
+              className={`comic-panel-sm px-5 py-2.5 text-center w-full sm:w-auto ${
+                isManga ? 'manga-gold-band' : 'riso-ochre'
+              }`}
+            >
               <span className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#1B1815]/80">
                 Código de sala
               </span>
@@ -124,7 +145,9 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               <button
                 type="button"
                 onClick={() => copyToClipboard(room.roomCode, 'code')}
-                className="comic-btn bg-[#1E3A5F] text-[#FDF8EC] font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-md inline-flex items-center gap-1.5 whitespace-nowrap"
+                className={`comic-btn font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-md inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                  isManga ? 'bg-[#111111] text-[#E8C15A]' : 'bg-[#1E3A5F] text-[#FDF8EC]'
+                }`}
               >
                 {copiedType === 'code' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedType === 'code' ? '¡Copiado!' : 'Copiar código'}</span>
@@ -132,7 +155,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               <button
                 type="button"
                 onClick={() => copyToClipboard(shareUrl, 'link')}
-                className="comic-btn bg-[#F5ECD7] text-[#1B1815] font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-md inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="comic-btn bg-[#F5ECD7] text-[#1B1815] font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-md inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
               >
                 {copiedType === 'link' ? <Check className="w-4 h-4" /> : <Link2 className="w-4 h-4" />}
                 <span>{copiedType === 'link' ? 'Enlace listo' : 'Enlace'}</span>
@@ -141,24 +164,44 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           </div>
         </section>
 
-        {/* Illustrated Table 2.0 Preview with Seated Players */}
+        {/* Table Preview with Seated Players */}
         <section
-          className="comic-panel relative overflow-hidden p-5 sm:p-7 flex-1 flex flex-col justify-between gap-6"
-          style={{
-            backgroundColor: '#162B42',
-            backgroundImage: `linear-gradient(rgba(16, 33, 52, 0.35), rgba(16, 33, 52, 0.55)), url(${ASSET_IMAGES.tableSurface})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
+          className={`relative overflow-hidden p-5 sm:p-7 flex-1 flex flex-col justify-between gap-6 ${
+            isManga ? 'manga-panel manga-table-surface' : 'comic-panel'
+          }`}
+          style={
+            isManga
+              ? undefined
+              : {
+                  backgroundColor: '#162B42',
+                  backgroundImage: `linear-gradient(rgba(16, 33, 52, 0.35), rgba(16, 33, 52, 0.55)), url(${ASSET_IMAGES.tableSurface})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                }
+          }
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="bg-[#FDF8EC] border-[2px] border-[#1B1815] shadow-[3px_3px_0_#1B1815] rounded-md px-3.5 py-1.5">
+            <div
+              className={`border-[2px] rounded-md px-3.5 py-1.5 ${
+                isManga
+                  ? 'bg-[#FAF9F6] border-[#111111] shadow-[3px_3px_0_#D4A017]'
+                  : 'bg-[#FDF8EC] border-[#1B1815] shadow-[3px_3px_0_#1B1815]'
+              }`}
+            >
               <span className="font-comic text-xl text-[#1B1815]">
                 JUGADORES SENTADOS ({room.players.length}/6)
               </span>
             </div>
-            <div className="bg-[#F5ECD7] border-[2px] border-[#1B1815] rounded-md px-3 py-1.5 text-xs font-extrabold text-[#1B1815]">
-              Sentido horario · 4 cartas por persona
+            <div
+              className={`border-[2px] rounded-md px-3 py-1.5 text-xs font-extrabold ${
+                isManga
+                  ? 'bg-[#111111] text-[#E8C15A] border-[#D4A017]'
+                  : 'bg-[#F5ECD7] text-[#1B1815] border-[#1B1815]'
+              }`}
+            >
+              {isManga
+                ? 'Edición Manga · 55 cartas únicas por partida'
+                : 'Sentido horario · 4 cartas por persona'}
             </div>
           </div>
 
@@ -282,10 +325,12 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                   type="button"
                   onClick={onStartGame}
                   disabled={!canStart}
-                  className="comic-btn bg-[#C84630] text-[#FDF8EC] font-comic text-2xl tracking-wider px-6 py-2.5 rounded-lg inline-flex items-center gap-2 whitespace-nowrap"
+                  className={`comic-btn font-comic text-2xl tracking-wider px-6 py-2.5 rounded-lg inline-flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+                    isManga ? 'bg-[#111111] text-[#E8C15A]' : 'bg-[#C84630] text-[#FDF8EC]'
+                  }`}
                 >
                   <Play className="w-5 h-5 fill-current" />
-                  <span>INICIAR PARTIDA</span>
+                  <span>{isManga ? 'INICIAR MANGA' : 'INICIAR PARTIDA'}</span>
                 </button>
               )}
             </div>

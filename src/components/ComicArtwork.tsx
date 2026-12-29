@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import type { AvatarId, CardCategory } from '../../shared/types';
+import React, { useEffect, useState } from 'react';
+import type { AvatarId, CardCategory, GameEdition } from '../../shared/types';
+import { resolveMangaArtAsset } from '../lib/mangaExpansionCandidateArtRegistry';
 
 export const ASSET_IMAGES = {
   tableSurface: '/assets/ui/table_surface_2.svg',
@@ -301,6 +302,145 @@ const RASTER_CARD_ART: Record<string, { src: string; imgClass: string }> = {
     src: '/src/assets/images/e4_gran_muralla_qin_1797534876963.jpg',
     imgClass: 'object-cover object-center',
   },
+  // Expansión CRONOCOMIC CLÁSICO 4.0 — Expansión 33 (33 maestros 1200x896 aprobados en staging)
+  // TANDA 1 (6)
+  pinturas_lascaux: {
+    src: '/src/assets/images/c40_pinturas_lascaux.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  ceramica_jomon: {
+    src: '/src/assets/images/c40_ceramica_jomon.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  vino_neolitico_georgia: {
+    src: '/src/assets/images/c40_vino_neolitico_georgia.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  vehiculos_ruedas_mesopotamia: {
+    src: '/src/assets/images/c40_vehiculos_ruedas_mesopotamia.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  monedas_electro_lidia: {
+    src: '/src/assets/images/c40_monedas_electro_lidia.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  geoglifos_nasca: {
+    src: '/src/assets/images/c40_geoglifos_nasca.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  // TANDA 2 (6)
+  imperio_acadio_sargon: {
+    src: '/src/assets/images/c40_imperio_acadio_sargon.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  codigo_hammurabi: {
+    src: '/src/assets/images/c40_codigo_hammurabi.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  ciro_conquista_babilonia: {
+    src: '/src/assets/images/c40_ciro_conquista_babilonia.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  batalla_maraton: {
+    src: '/src/assets/images/c40_batalla_maraton.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  muerte_socrates: {
+    src: '/src/assets/images/c40_muerte_socrates.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  cesar_cruza_rubicon: {
+    src: '/src/assets/images/c40_cesar_cruza_rubicon.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  // TANDA 3 (5)
+  construccion_partenon: {
+    src: '/src/assets/images/c40_construccion_partenon.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  ejercito_terracota_qin: {
+    src: '/src/assets/images/c40_ejercito_terracota_qin.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  piramide_sol_teotihuacan: {
+    src: '/src/assets/images/c40_piramide_sol_teotihuacan.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  muro_adriano: {
+    src: '/src/assets/images/c40_muro_adriano.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  panteon_roma_adriano: {
+    src: '/src/assets/images/c40_panteon_roma_adriano.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  // TANDA 4 (6)
+  biblioteca_alejandria: {
+    src: '/src/assets/images/c40_biblioteca_alejandria.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  brahmagupta_reglas_cero: {
+    src: '/src/assets/images/c40_brahmagupta_reglas_cero.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  catedral_notre_dame: {
+    src: '/src/assets/images/c40_catedral_notre_dame.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  peste_negra_europa: {
+    src: '/src/assets/images/c40_peste_negra_europa.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  boveda_capilla_sixtina: {
+    src: '/src/assets/images/c40_boveda_capilla_sixtina.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  construccion_taj_mahal: {
+    src: '/src/assets/images/c40_construccion_taj_mahal.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  // TANDA 5 (5)
+  caida_constantinopla: {
+    src: '/src/assets/images/c40_caida_constantinopla.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  gran_incendio_londres: {
+    src: '/src/assets/images/c40_gran_incendio_londres.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  declaracion_derechos_hombre: {
+    src: '/src/assets/images/c40_declaracion_derechos_hombre.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  independencia_haiti: {
+    src: '/src/assets/images/c40_independencia_haiti.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  inicio_primera_guerra_mundial: {
+    src: '/src/assets/images/c40_inicio_primera_guerra_mundial.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  // TANDA 6 (5)
+  juegos_olimpicos_modernos: {
+    src: '/src/assets/images/c40_juegos_olimpicos_modernos.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  declaracion_universal_ddhh: {
+    src: '/src/assets/images/c40_declaracion_universal_ddhh.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  primer_trasplante_corazon: {
+    src: '/src/assets/images/c40_primer_trasplante_corazon.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  aterrizaje_viking_1_marte: {
+    src: '/src/assets/images/c40_aterrizaje_viking_1_marte.jpg',
+    imgClass: 'object-cover object-center',
+  },
+  apertura_muro_berlin: {
+    src: '/src/assets/images/c40_apertura_muro_berlin.jpg',
+    imgClass: 'object-cover object-center',
+  },
 };
 
 export function getCardArtAsset(illustrationId: string): CardArtSpec {
@@ -412,6 +552,48 @@ export const CATEGORY_META: Record<
     ink: '#FDF8EC',
     paper: '#EEF2F7',
   },
+  manga_historia: {
+    label: 'Historia y Épica',
+    accent: '#8A6508',
+    band: '#D4A017',
+    ink: '#111111',
+    paper: '#FAF9F6',
+  },
+  manga_scifi: {
+    label: 'Ciencia Ficción',
+    accent: '#111111',
+    band: '#E8C15A',
+    ink: '#111111',
+    paper: '#F4F3EE',
+  },
+  manga_sobrenatural: {
+    label: 'Sobrenatural',
+    accent: '#7A5600',
+    band: '#D4A017',
+    ink: '#FAF9F6',
+    paper: '#FAF9F6',
+  },
+  manga_misterio: {
+    label: 'Misterio y Crimen',
+    accent: '#1F1F23',
+    band: '#B8860B',
+    ink: '#FAF9F6',
+    paper: '#F5F4F0',
+  },
+  manga_guerra: {
+    label: 'Drama y Guerra',
+    accent: '#403B2C',
+    band: '#C9961A',
+    ink: '#FAF9F6',
+    paper: '#F7F5EE',
+  },
+  manga_accion: {
+    label: 'Acción y Deporte',
+    accent: '#111111',
+    band: '#E8C15A',
+    ink: '#111111',
+    paper: '#FAF9F6',
+  },
 };
 
 export const AVATAR_OPTIONS: { id: AvatarId; label: string; bg: string }[] = [
@@ -423,15 +605,62 @@ export const AVATAR_OPTIONS: { id: AvatarId; label: string; bg: string }[] = [
   { id: 'detective', label: 'Detective', bg: '#8C7A6B' },
 ];
 
-export const CronocomicLogo: React.FC<{ size?: 'sm' | 'md' | 'lg' }> = ({ size = 'md' }) => {
+export const CronocomicLogo: React.FC<{ size?: 'sm' | 'md' | 'lg'; edition?: GameEdition }> = ({
+  size = 'md',
+  edition = 'classic',
+}) => {
   const sizeClass =
     size === 'lg'
-      ? 'text-5xl sm:text-6xl'
+      ? edition === 'manga'
+        ? 'text-[2.5rem] sm:text-5xl lg:text-[2.6rem]'
+        : 'text-[2.75rem] sm:text-6xl lg:text-[3.25rem]'
       : size === 'md'
         ? 'text-3xl sm:text-4xl'
         : 'text-2xl';
+
+  if (edition === 'manga') {
+    const wrapperGapClass =
+      size === 'lg'
+        ? 'gap-x-2 gap-y-1.5'
+        : size === 'md'
+          ? 'gap-x-2 gap-y-1'
+          : 'gap-x-1.5 gap-y-1';
+
+    const badgeClass =
+      size === 'lg'
+        ? 'text-base sm:text-lg px-2 py-0.5'
+        : size === 'md'
+          ? 'text-sm sm:text-base px-2 py-0.5'
+          : 'text-[11px] px-1.5 py-0.5';
+
+    return (
+      <span
+        className={`inline-flex flex-wrap items-center max-w-full select-none ${wrapperGapClass}`}
+        aria-label="CRONOCOMIC MANGA"
+      >
+        <span
+          className={`font-comic ${sizeClass} leading-none tracking-wider text-[#FAF9F6]`}
+          style={{
+            WebkitTextStroke: size === 'lg' ? '2px #111111' : '1.4px #111111',
+            textShadow:
+              size === 'lg'
+                ? '3px 3px 0px #D4A017, 5px 5px 0px #111111'
+                : '2px 2px 0px #D4A017, 3.5px 3.5px 0px #111111',
+          }}
+        >
+          CRONOCOMIC
+        </span>
+        <span
+          className={`font-comic tracking-widest bg-[#E8C15A] text-[#111111] border-[2px] border-[#111111] shadow-[2px_2px_0_#111111] rounded-[4px] leading-none shrink-0 ${badgeClass}`}
+        >
+          MANGA
+        </span>
+      </span>
+    );
+  }
+
   return (
-    <span className="inline-flex items-center select-none" aria-label="CRONOCOMIC">
+    <span className="inline-flex items-center max-w-full select-none" aria-label="CRONOCOMIC">
       <span
         className={`font-comic ${sizeClass} leading-none tracking-wider text-[#E9BE5B]`}
         style={{
@@ -632,17 +861,236 @@ export const ComicAvatar: React.FC<{
 };
 
 /**
- * Editorial Ligne Claire Card Artwork Renderer (4:3 framing).
- * Loads the 33 studio raster Ligne Claire cards (1200×896 JPG) and 3 editorial studio SVGs (viewBox 0 0 1200 896).
- * Includes graceful SVG fallback so broken image icons never appear.
+ * Stylized Tankōbon Manga Panel Plate (4:3 framing) used before final Manga illustrations are produced.
+ * Renders crisp B&W ink linework, halftone screentone texture, category crest, and franchise badge —
+ * zero broken images, zero classic artwork reuse, and prepared for future artwork paths.
+ */
+export const MangaPanelPlate: React.FC<{
+  category: CardCategory;
+  title: string;
+  franchise?: string;
+  compact?: boolean;
+}> = ({ category, title, franchise, compact = false }) => {
+  const meta = CATEGORY_META[category] ?? CATEGORY_META.manga_accion;
+  const patternId = `manga-tone-${category}-${compact ? 'sm' : 'lg'}`;
+
+  return (
+    <div
+      className="relative w-full h-full overflow-hidden border-[2px] border-[#111111] bg-[#FAF9F6] flex flex-col justify-between"
+      role="img"
+      aria-label={franchise ? `${franchise}: ${title}` : title}
+    >
+      <svg
+        viewBox="0 0 240 180"
+        className="w-full h-full block"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <defs>
+          <pattern id={patternId} width="6" height="6" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.05" fill="#111111" fillOpacity="0.16" />
+          </pattern>
+        </defs>
+
+        {/* Tankōbon page backdrop */}
+        <rect x="0" y="0" width="240" height="180" fill="#FAF9F6" />
+
+        {/* Diagonal halftone screentone panel split */}
+        <polygon points="0,0 240,0 240,94 0,136" fill={`url(#${patternId})`} />
+        <polygon points="154,0 240,0 240,180 112,180" fill="#111111" fillOpacity="0.06" />
+
+        {/* Subtle manga focus speed-lines at top corners */}
+        <g stroke="#111111" strokeWidth="1.2" strokeOpacity="0.28">
+          <line x1="0" y1="18" x2="36" y2="30" />
+          <line x1="0" y1="34" x2="28" y2="40" />
+          <line x1="240" y1="16" x2="202" y2="30" />
+          <line x1="240" y1="34" x2="212" y2="42" />
+        </g>
+
+        {/* Inner manga panel ink frame */}
+        <rect
+          x="6"
+          y="6"
+          width="228"
+          height="168"
+          fill="none"
+          stroke="#111111"
+          strokeWidth="2.4"
+        />
+
+        {/* Gold collector corner accent */}
+        <polygon points="6,6 30,6 6,30" fill="#E8C15A" stroke="#111111" strokeWidth="1.8" />
+        <polygon points="234,6 216,6 234,24" fill="#111111" />
+
+        {/* Central Category Crest Medallion */}
+        <g transform="translate(120, 76)">
+          <circle cx="0" cy="0" r="40" fill="#FAF9F6" stroke="#111111" strokeWidth="3" />
+          <circle cx="0" cy="0" r="33" fill="none" stroke="#D4A017" strokeWidth="2.2" strokeDasharray="4 3" />
+
+          {category === 'manga_historia' && (
+            <>
+              {/* Crossed katana & historical crest */}
+              <line x1="-18" y1="18" x2="18" y2="-18" stroke="#111111" strokeWidth="3.5" strokeLinecap="round" />
+              <line x1="18" y1="18" x2="-18" y2="-18" stroke="#111111" strokeWidth="3.5" strokeLinecap="round" />
+              <rect x="-12" y="-12" width="24" height="24" transform="rotate(45)" fill="#E8C15A" stroke="#111111" strokeWidth="2.4" />
+              <circle cx="0" cy="0" r="5" fill="#111111" />
+            </>
+          )}
+
+          {category === 'manga_scifi' && (
+            <>
+              {/* Orbital cyber ring & core */}
+              <ellipse cx="0" cy="0" rx="24" ry="10" transform="rotate(-24)" fill="none" stroke="#111111" strokeWidth="2.6" />
+              <ellipse cx="0" cy="0" rx="24" ry="10" transform="rotate(24)" fill="none" stroke="#111111" strokeWidth="2.6" />
+              <polygon points="0,-16 14,0 0,16 -14,0" fill="#E8C15A" stroke="#111111" strokeWidth="2.4" />
+              <circle cx="0" cy="0" r="4.5" fill="#111111" />
+            </>
+          )}
+
+          {category === 'manga_sobrenatural' && (
+            <>
+              {/* Eight-point spiritual seal */}
+              <polygon
+                points="0,-24 6,-7 24,-7 10,4 15,22 0,11 -15,22 -10,4 -24,-7 -6,-7"
+                fill="#E8C15A"
+                stroke="#111111"
+                strokeWidth="2.4"
+                strokeLinejoin="round"
+              />
+              <circle cx="0" cy="0" r="7" fill="#FAF9F6" stroke="#111111" strokeWidth="2.2" />
+              <circle cx="0" cy="0" r="2.6" fill="#111111" />
+            </>
+          )}
+
+          {category === 'manga_misterio' && (
+            <>
+              {/* Stylized analytical eye & diamond frame */}
+              <path
+                d="M-24,0 Q0,-19 24,0 Q0,19 -24,0 Z"
+                fill="#FAF9F6"
+                stroke="#111111"
+                strokeWidth="3"
+              />
+              <circle cx="0" cy="0" r="10" fill="#E8C15A" stroke="#111111" strokeWidth="2.4" />
+              <circle cx="0" cy="0" r="4.5" fill="#111111" />
+              <circle cx="3" cy="-3" r="1.6" fill="#FAF9F6" />
+            </>
+          )}
+
+          {category === 'manga_guerra' && (
+            <>
+              {/* Editorial shield emblem */}
+              <path
+                d="M0,-22 L19,-14 V2 C19,14 10,21 0,25 C-10,21 -19,14 -19,2 V-14 Z"
+                fill="#E8C15A"
+                stroke="#111111"
+                strokeWidth="2.6"
+              />
+              <line x1="0" y1="-20" x2="0" y2="23" stroke="#111111" strokeWidth="2.2" />
+              <line x1="-17" y1="-3" x2="17" y2="-3" stroke="#111111" strokeWidth="2.2" />
+            </>
+          )}
+
+          {(category === 'manga_accion' ||
+            (category !== 'manga_historia' &&
+              category !== 'manga_scifi' &&
+              category !== 'manga_sobrenatural' &&
+              category !== 'manga_misterio' &&
+              category !== 'manga_guerra')) && (
+            <>
+              {/* Dynamic manga impact bolt */}
+              <polygon
+                points="4,-24 -14,2 -1,2 -6,24 16,-4 3,-4"
+                fill="#E8C15A"
+                stroke="#111111"
+                strokeWidth="2.6"
+                strokeLinejoin="round"
+              />
+            </>
+          )}
+        </g>
+
+        {/* Bottom Manga Plate Franchise Banner */}
+        <rect x="6" y="136" width="228" height="38" fill="#111111" />
+        <line x1="6" y1="136" x2="234" y2="136" stroke="#D4A017" strokeWidth="2.5" />
+      </svg>
+
+      {/* Crisp HTML Overlay for Franchise Name & Category Tag */}
+      <div className="absolute inset-x-[6px] bottom-[5px] h-[21%] flex items-center justify-center px-1.5 pointer-events-none">
+        <span
+          className={`font-extrabold uppercase tracking-[0.06em] text-[#E8C15A] truncate leading-none ${
+            compact ? 'text-[7px] sm:text-[8px]' : 'text-[8.5px] sm:text-[10px]'
+          }`}
+        >
+          {franchise || meta.label}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Dual-edition Card Artwork Renderer (4:3 framing).
+ * - Classic edition: loads the 105 CRONOCOMIC 4.0 illustrations (102 JPG + 3 SVG).
+ * - Manga edition: loads the 72 approved CRONOCOMIC MANGA v1.2.0 full-bleed WebP q85 artworks
+ *   from /assets/manga-cards/<id>.webp, using MangaPanelPlate strictly as a zero-broken-image fallback.
  */
 export const CardIllustration: React.FC<{
   illustrationId: string;
   category: CardCategory;
   title: string;
+  edition?: GameEdition;
+  franchise?: string;
+  compact?: boolean;
   eager?: boolean;
-}> = ({ illustrationId, category, title, eager = false }) => {
+}> = ({
+  illustrationId,
+  category,
+  title,
+  edition,
+  franchise,
+  compact = false,
+  eager = false,
+}) => {
   const [failed, setFailed] = useState(false);
+  const isManga = edition === 'manga' || illustrationId.startsWith('manga_');
+
+  useEffect(() => {
+    setFailed(false);
+  }, [illustrationId, edition]);
+
+  if (isManga) {
+    const mangaArt = resolveMangaArtAsset(illustrationId);
+    if (!mangaArt || failed) {
+      return (
+        <MangaPanelPlate
+          category={category}
+          title={title}
+          franchise={franchise}
+          compact={compact}
+        />
+      );
+    }
+
+    return (
+      <div
+        className="relative w-full h-full overflow-hidden border-[2px] border-[#111111] bg-[#FAF9F6]"
+        role="img"
+        aria-label={franchise ? `${franchise}: ${title}` : title}
+      >
+        <img
+          src={mangaArt.src}
+          alt={franchise ? `${franchise}: ${title}` : title}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          className={`w-full h-full block ${mangaArt.imgClass}`}
+        />
+      </div>
+    );
+  }
+
   const art = getCardArtAsset(illustrationId);
   const meta = CATEGORY_META[category];
 

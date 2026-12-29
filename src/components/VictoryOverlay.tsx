@@ -72,14 +72,20 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
   onLeaveRoom,
 }) => {
   const winner = room.players.find((p) => p.id === room.winnerId);
+  const tiedWinners = (room.tiedWinnerIds ?? [])
+    .map((id) => room.players.find((p) => p.id === id))
+    .filter((p): p is RoomPublicState['players'][number] => Boolean(p));
+  const isSharedTie = !winner && tiedWinners.length >= 2;
+  const iAmTiedWinner = isSharedTie && (room.tiedWinnerIds ?? []).includes(myPlayerId);
   const me = room.players.find((p) => p.id === myPlayerId);
   const isHost = room.hostId === myPlayerId;
-  const iWon = room.winnerId === myPlayerId;
+  const iWon = room.winnerId === myPlayerId || iAmTiedWinner;
   const wasEliminated = Boolean(!iWon && me?.eliminated);
+  const isManga = room.edition === 'manga';
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#1B1815]/75 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#1B1815]/75 flex items-center justify-center p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="victory-title"
@@ -88,69 +94,128 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
         initial={{ scale: 0.88, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-        className="comic-panel bg-[#FDF8EC] max-w-lg w-full overflow-hidden text-center"
+        className={`${
+          isManga ? 'manga-panel-gold bg-[#FAF9F6]' : 'comic-panel bg-[#FDF8EC]'
+        } max-w-lg w-full overflow-hidden text-center my-auto`}
       >
-        {/* Differentiated Header: Golden-Ochre Edition (Victory) vs Prussian Editorial Edition (Defeat/Eliminated) */}
+        {/* Differentiated Header */}
         {iWon ? (
-          <div className="riso-ochre border-b-[2.5px] border-[#1B1815] p-6 relative">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#1B1815]/80 mb-1">
-              Edición Conmemorativa · Cronocomic
+          <div
+            className={`${
+              isManga ? 'manga-gold-band border-[#111111]' : 'riso-ochre border-[#1B1815]'
+            } border-b-[2.5px] p-6 relative`}
+          >
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#111111]/80 mb-1">
+              {isManga
+                ? 'Edición Especial · CRONOCOMIC MANGA'
+                : 'Edición Conmemorativa · Cronocomic'}
             </p>
             <VictoryCrestSvg />
             <h2
               id="victory-title"
-              className="font-comic text-5xl text-[#1B1815] leading-none tracking-wide"
+              className="font-comic text-5xl text-[#111111] leading-none tracking-wide"
             >
-              ¡VICTORIA HISTÓRICA!
+              {isSharedTie
+                ? isManga
+                  ? '¡EMPATE MANGA!'
+                  : '¡EMPATE HISTÓRICO!'
+                : isManga
+                  ? '¡VICTORIA MANGA!'
+                  : '¡VICTORIA HISTÓRICA!'}
             </h2>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#A93624] mt-1.5">
-              {room.hadTiebreaker
-                ? 'Campeón absoluto tras ronda de desempate oficial'
-                : 'Dominaste la línea temporal antes que nadie'}
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#111111]/85 mt-1.5">
+              {isSharedTie
+                ? 'Mazo agotado tras un desempate oficial · Victoria compartida'
+                : room.hadTiebreaker
+                  ? 'Campeón absoluto tras ronda de desempate oficial'
+                  : 'Dominaste la línea temporal antes que nadie'}
             </p>
           </div>
         ) : (
-          <div className="riso-prussian border-b-[2.5px] border-[#1B1815] p-6 relative">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#E9BE5B] mb-1">
-              Crónica Final de Mesa · Cronocomic
+          <div
+            className={`${
+              isManga ? 'manga-ink-panel border-[#111111]' : 'riso-prussian border-[#1B1815]'
+            } border-b-[2.5px] p-6 relative`}
+          >
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#E8C15A] mb-1">
+              {isManga
+                ? 'Cierre de Tomo · CRONOCOMIC MANGA'
+                : 'Crónica Final de Mesa · Cronocomic'}
             </p>
             <ChronicleEndCrestSvg />
             <h2
               id="victory-title"
-              className="font-comic text-4xl sm:text-5xl text-[#FDF8EC] leading-none tracking-wide"
+              className="font-comic text-4xl sm:text-5xl text-[#FAF9F6] leading-none tracking-wide"
             >
-              {wasEliminated ? 'ELIMINADO EN DESEMPATE' : '¡FIN DE LA CRÓNICA!'}
+              {isSharedTie
+                ? isManga
+                  ? '¡EMPATE MANGA!'
+                  : '¡EMPATE HISTÓRICO!'
+                : wasEliminated
+                  ? 'ELIMINADO EN DESEMPATE'
+                  : isManga
+                    ? '¡FIN DEL TOMO!'
+                    : '¡FIN DE LA CRÓNICA!'}
             </h2>
-            <p className="text-xs font-bold text-[#E9BE5B] mt-1.5">
-              {room.hadTiebreaker
-                ? 'La partida se resolvió en un ajustado desempate oficial.'
-                : 'Otro jugador cerró la línea temporal antes que tú.'}
+            <p className="text-xs font-bold text-[#E8C15A] mt-1.5">
+              {isSharedTie
+                ? 'Se agotaron las cartas disponibles del mazo durante el desempate oficial.'
+                : room.hadTiebreaker
+                  ? 'La partida se resolvió en un ajustado desempate oficial.'
+                  : 'Otro jugador cerró la línea temporal antes que tú.'}
             </p>
           </div>
         )}
 
         <div className="p-6 flex flex-col items-center gap-4">
-          {winner && (
-            <div className="flex flex-col items-center gap-2">
-              <div className="relative">
-                <ComicAvatar
-                  avatarId={winner.avatarId}
-                  size={82}
-                  className="shadow-[4px_4px_0_#1B1815]"
-                />
-                <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 bg-[#E9BE5B] border-[2px] border-[#1B1815] rounded px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#1B1815] whitespace-nowrap">
-                  {iWon ? 'Campeón' : 'Ganador'}
-                </span>
+          {isSharedTie ? (
+            <div className="flex flex-col items-center gap-3 w-full">
+              <div className="flex flex-wrap items-center justify-center gap-4">
+                {tiedWinners.map((coWinner) => (
+                  <div key={coWinner.id} className="flex flex-col items-center gap-1">
+                    <div className="relative">
+                      <ComicAvatar
+                        avatarId={coWinner.avatarId}
+                        size={68}
+                        className="shadow-[3px_3px_0_#1B1815]"
+                      />
+                      <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 bg-[#E9BE5B] border-[2px] border-[#1B1815] rounded px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#1B1815] whitespace-nowrap">
+                        Empate
+                      </span>
+                    </div>
+                    <p className="font-comic text-2xl text-[#1E3A5F] mt-1">{coWinner.nickname}</p>
+                  </div>
+                ))}
               </div>
-              <p className="font-comic text-3xl text-[#1E3A5F] mt-1">{winner.nickname}</p>
               <p className="text-sm font-medium text-[#1B1815]/80 max-w-sm">
-                {iWon
-                  ? 'Colocaste todas tus láminas en orden cronológico perfecto y coronaste la mesa.'
-                  : me
-                    ? `Te quedaste a ${me.hand.length} ${me.hand.length === 1 ? 'carta' : 'cartas'} de completar tu mano. ¡Pide revancha para reclamar la cronología!`
-                    : `${winner.nickname} completó su mano y cerró la línea temporal.`}
+                {iAmTiedWinner
+                  ? 'Agotasteis todas las cartas disponibles del mazo en el desempate oficial sin ceder terreno. ¡Título compartido!'
+                  : 'Los finalistas agotaron todas las cartas disponibles del mazo en el desempate oficial, cerrando en empate compartido.'}
               </p>
             </div>
+          ) : (
+            winner && (
+              <div className="flex flex-col items-center gap-2">
+                <div className="relative">
+                  <ComicAvatar
+                    avatarId={winner.avatarId}
+                    size={82}
+                    className="shadow-[4px_4px_0_#1B1815]"
+                  />
+                  <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 bg-[#E9BE5B] border-[2px] border-[#1B1815] rounded px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#1B1815] whitespace-nowrap">
+                    {iWon ? 'Campeón' : 'Ganador'}
+                  </span>
+                </div>
+                <p className="font-comic text-3xl text-[#1E3A5F] mt-1">{winner.nickname}</p>
+                <p className="text-sm font-medium text-[#1B1815]/80 max-w-sm">
+                  {iWon
+                    ? 'Colocaste todas tus láminas en orden cronológico perfecto y coronaste la mesa.'
+                    : me
+                      ? `Te quedaste a ${me.hand.length} ${me.hand.length === 1 ? 'carta' : 'cartas'} de completar tu mano. ¡Pide revancha para reclamar la cronología!`
+                      : `${winner.nickname} completó su mano y cerró la línea temporal.`}
+                </p>
+              </div>
+            )
           )}
 
           {/* Editorial Match Summary Strip */}
@@ -174,7 +239,9 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
               <button
                 type="button"
                 onClick={onRematch}
-                className="comic-btn flex-1 bg-[#C84630] text-[#FDF8EC] font-comic text-2xl py-2.5 px-4 rounded-lg inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                className={`comic-btn flex-1 font-comic text-2xl py-2.5 px-4 rounded-lg inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer ${
+                  isManga ? 'bg-[#111111] text-[#E8C15A]' : 'bg-[#C84630] text-[#FDF8EC]'
+                }`}
               >
                 <RotateCcw className="w-5 h-5" />
                 <span>{iWon ? 'NUEVA PARTIDA' : 'PEDIR REVANCHA'}</span>

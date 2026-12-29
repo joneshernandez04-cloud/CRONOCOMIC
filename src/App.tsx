@@ -1,6 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
-import type { AvatarId, RoomPublicState, SessionCredentials } from '../shared/types';
+import type {
+  AvatarId,
+  GameEdition,
+  RoomPublicState,
+  SessionCredentials,
+} from '../shared/types';
 import {
   auth,
   loadRecentMatches,
@@ -17,8 +22,12 @@ import {
 import {
   apiCreateRoom,
   apiJoinRoom,
+  apiVerifySession,
+  clearActiveSession,
   generateActionId,
+  loadActiveSession,
   RoomSocketClient,
+  saveActiveSession,
   type ConnectionStatus,
 } from './lib/roomClient';
 import { soundFx } from './lib/soundFx';
@@ -75,6 +84,10 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
   const [avatarId, setAvatarId] = useState<AvatarId>(() =>
     getStoredPreference<AvatarId>('cronocomic_avatar', 'explorer')
   );
+  const [selectedEdition, setSelectedEdition] = useState<GameEdition>(() => {
+    const saved = getStoredPreference<string>('cronocomic_edition', 'classic');
+    return saved === 'manga' ? 'manga' : 'classic';
+  });
   const [initialRoomCode] = useState<string>(getInitialRoomCodeFromUrl);
 
   // Firebase Auth & Firestore optional profile/history
@@ -82,9 +95,15 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
   const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [recentMatches, setRecentMatches] = useState<StoredMatchRecord[]>([]);
 
-  // Active multiplayer session (held in memory for security; reconnect handled by RoomSocketClient)
+  // Active multiplayer session (persisted per-tab in sessionStorage to survive F5 reloads)
   const [credentials, setCredentials] = useState<SessionCredentials | null>(null);
   const [roomState, setRoomState] = useState<RoomPublicState | null>(null);
+  const [restoringSession, setRestoringSession] = useState<boolean>(() => {
+    const stored = loadActiveSession();
+    if (!stored) return false;
+    const urlCode = getInitialRoomCodeFromUrl();
+    return !urlCode || urlCode === stored.roomCode;
+  });
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('DISCONNECTED');
   const [busy, setBusy] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -123,8 +142,9 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
     return unsub;
   }, []);
 
-  // Initialize persistent WebSocket client instance
+  // Initialize persistent WebSocket client instance and attempt safe per-tab session restoration
   useEffect(() => {
+    let cancelled = false;
     const client = new RoomSocketClient({
       onState: (nextState) => {
         setRoomState((prev) => {
@@ -135,32 +155,78 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
         });
       },
       onError: (code, msg) => {
-        setErrorMessage(msg);
-        if (code === 'ROOM_NOT_FOUND' || code === 'ROOM_CLOSED') {
+        if (
+          code === 'ROOM_NOT_FOUND' ||
+          code === 'ROOM_CLOSED' ||
+          code === 'UNAUTHORIZED' ||
+          code === 'PLAYER_NOT_FOUND'
+        ) {
+          clearActiveSession();
+          client.disconnect(false);
           setRoomState(null);
           setCredentials(null);
         }
+        setErrorMessage(msg);
       },
       onStatusChange: (status) => {
         setConnectionStatus(status);
       },
     });
     socketRef.current = client;
+
+    const stored = loadActiveSession();
+    const shouldRestore = Boolean(
+      stored && (!initialRoomCode || initialRoomCode === stored.roomCode)
+    );
+
+    if (stored && shouldRestore) {
+      void apiVerifySession(stored)
+        .then(({ state }) => {
+          if (cancelled) return;
+          setCredentials(stored);
+          setRoomState(state);
+          setErrorMessage(null);
+          savedFinishedMatchRef.current = null;
+          client.connect(stored);
+          if (window.location.search) {
+            window.history.replaceState({}, '', window.location.pathname);
+          }
+        })
+        .catch(() => {
+          if (cancelled) return;
+          clearActiveSession();
+          setCredentials(null);
+          setRoomState(null);
+        })
+        .finally(() => {
+          if (!cancelled) {
+            setRestoringSession(false);
+          }
+        });
+    } else {
+      setRestoringSession(false);
+    }
+
     return () => {
+      cancelled = true;
       client.disconnect(false);
     };
-  }, []);
+  }, [initialRoomCode]);
 
   // Sync optional Firestore public room metadata & match history when signed in
   useEffect(() => {
     if (!roomState || !credentials || !firebaseUser?.emailVerified) return;
 
     const isHost = roomState.hostId === credentials.playerId;
-    const syncKey = `${roomState.roomCode}:${roomState.phase}:${roomState.players.length}:${roomState.roundNumber}:${roomState.winnerId ?? ''}`;
+    const tiedIds = roomState.tiedWinnerIds ?? [];
+    const syncKey = `${roomState.roomCode}:${roomState.phase}:${roomState.players.length}:${roomState.roundNumber}:${roomState.winnerId ?? tiedIds.join(',')}`;
 
     if (isHost && lastSyncedRoomKeyRef.current !== syncKey) {
       lastSyncedRoomKeyRef.current = syncKey;
       const winner = roomState.players.find((p) => p.id === roomState.winnerId);
+      const tiedNames = tiedIds
+        .map((id) => roomState.players.find((p) => p.id === id)?.nickname)
+        .filter((n): n is string => Boolean(n));
       const uids = roomState.players
         .map((p) => p.firebaseUid)
         .filter((u): u is string => Boolean(u));
@@ -169,21 +235,29 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
         status: roomState.phase,
         playerCount: roomState.players.length,
         roundNumber: roomState.roundNumber,
-        winnerNickname: winner?.nickname ?? '',
+        winnerNickname:
+          winner?.nickname ?? (tiedNames.length >= 2 ? `Empate: ${tiedNames.join(' y ')}` : ''),
         participantUids: uids,
       });
     }
 
-    if (roomState.phase === 'FINISHED' && roomState.winnerId) {
+    if (roomState.phase === 'FINISHED' && (roomState.winnerId || tiedIds.length >= 2)) {
       const finishKey = `${roomState.roomCode}_${roomState.createdAt}_${roomState.roundNumber}`;
       if (savedFinishedMatchRef.current !== finishKey) {
         savedFinishedMatchRef.current = finishKey;
         const winner = roomState.players.find((p) => p.id === roomState.winnerId);
-        const iWon = roomState.winnerId === credentials.playerId;
+        const tiedNames = tiedIds
+          .map((id) => roomState.players.find((p) => p.id === id)?.nickname)
+          .filter((n): n is string => Boolean(n));
+        const iWon =
+          roomState.winnerId === credentials.playerId || tiedIds.includes(credentials.playerId);
         const record: StoredMatchRecord = {
           matchId: `m_${roomState.roomCode}_${Date.now()}`,
           roomCode: roomState.roomCode,
-          winnerNickname: winner?.nickname ?? 'Campeón',
+          edition: roomState.edition,
+          winnerNickname:
+            winner?.nickname ??
+            (tiedNames.length >= 2 ? `Empate: ${tiedNames.join(' y ')}` : 'Campeón'),
           playerCount: roomState.players.length,
           roundsPlayed: Math.max(1, roomState.roundNumber),
           timelineCount: Math.max(1, roomState.timeline.length),
@@ -210,6 +284,11 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
     setStoredPreference('cronocomic_avatar', id);
   }, []);
 
+  const handleEditionChange = useCallback((edition: GameEdition) => {
+    setSelectedEdition(edition);
+    setStoredPreference('cronocomic_edition', edition);
+  }, []);
+
   const handleGoogleSignIn = async () => {
     setErrorMessage(null);
     setAuthLoading(true);
@@ -232,6 +311,7 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
   };
 
   const enterRoomSession = (creds: SessionCredentials, initialState: RoomPublicState) => {
+    saveActiveSession(creds);
     setCredentials(creds);
     setRoomState(initialState);
     setErrorMessage(null);
@@ -244,19 +324,21 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
     }
   };
 
-  const handleCreateRoom = async () => {
+  const handleCreateRoom = async (edition: GameEdition) => {
     setBusy(true);
     setErrorMessage(null);
     try {
       const { credentials: creds, state } = await apiCreateRoom({
         nickname: nickname.trim(),
         avatarId,
+        edition,
         firebaseUid: firebaseUser?.uid ?? null,
       });
       if (firebaseUser?.emailVerified) {
         void saveUserProfile(firebaseUser.uid, nickname.trim(), avatarId).catch(() => {});
         void registerRoomInFirestore({
           roomCode: state.roomCode,
+          edition: state.edition,
           hostNickname: nickname.trim(),
         });
       }
@@ -290,6 +372,7 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
   };
 
   const handleLeaveRoom = () => {
+    clearActiveSession();
     socketRef.current?.disconnect(true);
     setRoomState(null);
     setCredentials(null);
@@ -335,10 +418,30 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
 
   return (
     <>
-      {!roomState || !credentials ? (
+      {restoringSession ? (
+        <div
+          className={`min-h-screen flex items-center justify-center p-4 ${
+            selectedEdition === 'manga' ? 'manga-paper' : 'halftone-paper'
+          }`}
+        >
+          <div
+            className={`${
+              selectedEdition === 'manga' ? 'manga-panel-gold bg-[#FAF9F6]' : 'comic-panel bg-[#FDF8EC]'
+            } px-6 py-5 text-center max-w-sm w-full`}
+          >
+            <p className="font-comic text-2xl text-[#1B1815] tracking-wide">
+              RECONECTANDO A TU ASIENTO...
+            </p>
+            <p className="text-xs font-bold text-[#1B1815]/75 mt-1">
+              Recuperando el estado sincronizado de la partida en el servidor.
+            </p>
+          </div>
+        </div>
+      ) : !roomState || !credentials ? (
         <LandingView
           nickname={nickname}
           avatarId={avatarId}
+          selectedEdition={selectedEdition}
           initialRoomCode={initialRoomCode}
           firebaseUser={firebaseUser}
           authLoading={authLoading}
@@ -347,6 +450,7 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
           errorMessage={errorMessage}
           onNicknameChange={handleNicknameChange}
           onAvatarChange={handleAvatarChange}
+          onEditionChange={handleEditionChange}
           onGoogleSignIn={handleGoogleSignIn}
           onGoogleSignOut={handleGoogleSignOut}
           onCreateRoom={handleCreateRoom}
@@ -377,6 +481,7 @@ function CronocomicApp({ onOpenDevGallery }: CronocomicAppProps) {
           onLeaveRoom={handleLeaveRoom}
           onOpenRules={() => setRulesOpen(true)}
           onDismissError={() => setErrorMessage(null)}
+          isHigherModalOpen={rulesOpen}
         />
       )}
 

@@ -1,6 +1,7 @@
 import type {
   AvatarId,
   ClientWSMessage,
+  GameEdition,
   RoomPublicState,
   ServerWSMessage,
   SessionCredentials,
@@ -11,6 +12,7 @@ export type ConnectionStatus = 'DISCONNECTED' | 'CONNECTING' | 'CONNECTED' | 'RE
 export async function apiCreateRoom(params: {
   nickname: string;
   avatarId: AvatarId;
+  edition: GameEdition;
   firebaseUid?: string | null;
 }): Promise<{ credentials: SessionCredentials; state: RoomPublicState }> {
   const res = await fetch('/api/rooms', {
@@ -44,6 +46,97 @@ export async function apiJoinRoom(params: {
   const data = await res.json();
   if (!res.ok) {
     throw new Error(data.message || 'No se pudo entrar en la sala.');
+  }
+  return data;
+}
+
+export class ApiRequestError extends Error {
+  public readonly status: number;
+  public readonly code: string;
+
+  constructor(status: number, code: string, message: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.name = 'ApiRequestError';
+  }
+}
+
+const ACTIVE_SESSION_STORAGE_KEY = 'cronocomic_active_session';
+
+export function saveActiveSession(creds: SessionCredentials): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(
+      ACTIVE_SESSION_STORAGE_KEY,
+      JSON.stringify({
+        roomCode: creds.roomCode,
+        playerId: creds.playerId,
+        sessionToken: creds.sessionToken,
+      })
+    );
+  } catch {
+    // Ignore storage unavailability
+  }
+}
+
+export function loadActiveSession(): SessionCredentials | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(ACTIVE_SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SessionCredentials> | null;
+    if (
+      !parsed ||
+      typeof parsed.roomCode !== 'string' ||
+      typeof parsed.playerId !== 'string' ||
+      typeof parsed.sessionToken !== 'string'
+    ) {
+      clearActiveSession();
+      return null;
+    }
+    const roomCode = parsed.roomCode.trim().toUpperCase();
+    const playerId = parsed.playerId.trim();
+    const sessionToken = parsed.sessionToken.trim();
+    if (!/^[A-Z0-9]{6}$/.test(roomCode) || !playerId || !sessionToken) {
+      clearActiveSession();
+      return null;
+    }
+    return { roomCode, playerId, sessionToken };
+  } catch {
+    clearActiveSession();
+    return null;
+  }
+}
+
+export function clearActiveSession(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
+  } catch {
+    // Ignore storage unavailability
+  }
+}
+
+export async function apiVerifySession(
+  creds: SessionCredentials
+): Promise<{ state: RoomPublicState }> {
+  const code = encodeURIComponent(creds.roomCode.trim().toUpperCase());
+  const res = await fetch(`/api/rooms/${code}/session`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      playerId: creds.playerId,
+      sessionToken: creds.sessionToken,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new ApiRequestError(
+      res.status,
+      typeof data.code === 'string' ? data.code : 'SESSION_ERROR',
+      typeof data.message === 'string' ? data.message : 'No se pudo recuperar la sesión de sala.'
+    );
   }
   return data;
 }

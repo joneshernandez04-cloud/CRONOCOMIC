@@ -40,6 +40,10 @@ service cloud.firestore {
       return status in ['LOBBY', 'PLAYING', 'TIEBREAKER', 'FINISHED'];
     }
 
+    function isValidEdition(edition) {
+      return edition in ['classic', 'manga'];
+    }
+
     // Validation Blueprints
     function isValidUserProfile(data) {
       return data.keys().hasAll(['uid', 'nickname', 'avatarId', 'gamesPlayed', 'gamesWon', 'createdAt', 'updatedAt'])
@@ -56,14 +60,15 @@ service cloud.firestore {
 
     function isValidRoomRecord(data) {
       return data.keys().hasAll([
-          'roomCode', 'hostUid', 'hostNickname', 'status', 'playerCount',
+          'roomCode', 'edition', 'hostUid', 'hostNickname', 'status', 'playerCount',
           'roundNumber', 'winnerNickname', 'participantUids', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'roomCode', 'hostUid', 'hostNickname', 'status', 'playerCount',
+          'roomCode', 'edition', 'hostUid', 'hostNickname', 'status', 'playerCount',
           'roundNumber', 'winnerNickname', 'participantUids', 'createdAt', 'updatedAt'
         ])
         && isValidRoomCode(data.roomCode)
+        && data.edition is string && isValidEdition(data.edition)
         && isValidId(data.hostUid)
         && data.hostNickname is string && data.hostNickname.size() >= 2 && data.hostNickname.size() <= 24
         && data.status is string && isValidRoomStatus(data.status)
@@ -80,21 +85,22 @@ service cloud.firestore {
 
     function isValidMatchHistory(data) {
       return data.keys().hasAll([
-          'matchId', 'ownerUid', 'roomCode', 'winnerNickname', 'playerCount',
+          'matchId', 'ownerUid', 'roomCode', 'edition', 'winnerNickname', 'playerCount',
           'roundsPlayed', 'timelineCount', 'hadTiebreaker', 'createdAt'
         ])
         && data.keys().hasOnly([
-          'matchId', 'ownerUid', 'roomCode', 'winnerNickname', 'playerCount',
+          'matchId', 'ownerUid', 'roomCode', 'edition', 'winnerNickname', 'playerCount',
           'roundsPlayed', 'timelineCount', 'hadTiebreaker', 'createdAt'
         ])
         && isValidId(data.matchId)
         && isValidId(data.ownerUid)
         && data.ownerUid == request.auth.uid
         && isValidRoomCode(data.roomCode)
+        && data.edition is string && isValidEdition(data.edition)
         && data.winnerNickname is string && data.winnerNickname.size() >= 2 && data.winnerNickname.size() <= 24
         && data.playerCount is int && data.playerCount >= 2 && data.playerCount <= 6
         && data.roundsPlayed is int && data.roundsPlayed >= 1 && data.roundsPlayed <= 100
-        && data.timelineCount is int && data.timelineCount >= 1 && data.timelineCount <= 40
+        && data.timelineCount is int && data.timelineCount >= 1 && data.timelineCount <= 55
         && data.hadTiebreaker is bool
         && data.createdAt is timestamp;
     }
@@ -144,11 +150,12 @@ service cloud.firestore {
         && isValidRoomRecord(incoming())
         && existing().status != 'FINISHED'
         && incoming().roomCode == existing().roomCode
+        && incoming().edition == existing().edition
         && incoming().hostUid == existing().hostUid
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (
-          // Action: Host updates room lifecycle state
+          // Action: Host updates room lifecycle state (edition strictly immutable)
           (existing().hostUid == request.auth.uid
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'status', 'playerCount', 'roundNumber', 'winnerNickname', 'participantUids', 'updatedAt'

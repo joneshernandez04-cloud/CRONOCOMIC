@@ -56,6 +56,11 @@
           "pattern": "^[A-Z0-9]{6}$",
           "description": "6-character invitation room code."
         },
+        "edition": {
+          "type": "string",
+          "enum": ["classic", "manga"],
+          "description": "Immutable game edition locked by the room creator ('classic' or 'manga')."
+        },
         "hostUid": {
           "type": "string",
           "minLength": 1,
@@ -105,6 +110,7 @@
       },
       "required": [
         "roomCode",
+        "edition",
         "hostUid",
         "hostNickname",
         "status",
@@ -142,6 +148,11 @@
           "pattern": "^[A-Z0-9]{6}$",
           "description": "Room code where the match took place."
         },
+        "edition": {
+          "type": "string",
+          "enum": ["classic", "manga"],
+          "description": "Game edition played during this match ('classic' or 'manga')."
+        },
         "winnerNickname": {
           "type": "string",
           "minLength": 2,
@@ -174,6 +185,7 @@
         "matchId",
         "ownerUid",
         "roomCode",
+        "edition",
         "winnerNickname",
         "playerCount",
         "roundsPlayed",

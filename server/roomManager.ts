@@ -1,6 +1,12 @@
 import crypto from 'node:crypto';
-import type { AvatarId, LastMoveResult, RoomPublicState, SessionCredentials } from '../shared/types.ts';
-import { getMasterDeckCards, type HistoricalCardRecord } from './data/historicalCards.ts';
+import type {
+  AvatarId,
+  GameEdition,
+  LastMoveResult,
+  RoomPublicState,
+  SessionCredentials,
+} from '../shared/types.ts';
+import { getDeckCardsForEdition, type DeckCardRecord } from './data/catalogRegistry.ts';
 import {
   addPlayerToRoom,
   createRoomState,
@@ -55,13 +61,29 @@ export function normalizeRoomCode(raw: unknown): string {
   return normalized;
 }
 
+export function sanitizeEdition(raw: unknown): GameEdition {
+  if (raw === undefined || raw === null || raw === '') {
+    return 'classic';
+  }
+  if (raw === 'classic' || raw === 'manga') {
+    return raw;
+  }
+  throw new GameRuleError(
+    'INVALID_EDITION',
+    'La edición seleccionada no es válida. Elige CRONOCOMIC o CRONOCOMIC MANGA.'
+  );
+}
+
 export class RoomManager {
   private readonly rooms = new Map<string, ServerRoomState>();
   private readonly locks = new Map<string, Promise<unknown>>();
-  private readonly deckProvider: () => HistoricalCardRecord[];
+  private readonly deckProvider: (edition: GameEdition) => DeckCardRecord[];
   private readonly rng: RngFn;
 
-  constructor(deckProvider: () => HistoricalCardRecord[] = getMasterDeckCards, rng: RngFn = Math.random) {
+  constructor(
+    deckProvider: (edition: GameEdition) => DeckCardRecord[] = getDeckCardsForEdition,
+    rng: RngFn = Math.random
+  ) {
     this.deckProvider = deckProvider;
     this.rng = rng;
   }
@@ -115,10 +137,12 @@ export class RoomManager {
   public async createRoom(params: {
     nickname: unknown;
     avatarId: unknown;
+    edition?: unknown;
     firebaseUid?: unknown;
   }): Promise<{ credentials: SessionCredentials; state: RoomPublicState }> {
     const nickname = sanitizeNickname(params.nickname);
     const avatarId = sanitizeAvatarId(params.avatarId);
+    const edition = sanitizeEdition(params.edition);
     const firebaseUid =
       typeof params.firebaseUid === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(params.firebaseUid)
         ? params.firebaseUid
@@ -138,7 +162,8 @@ export class RoomManager {
           firebaseUid,
           sessionToken,
         },
-        this.deckProvider()
+        this.deckProvider(edition),
+        edition
       );
       this.rooms.set(roomCode, room);
 
@@ -200,7 +225,7 @@ export class RoomManager {
       throw new GameRuleError('UNAUTHORIZED', 'Credenciales de sesión inválidas.');
     }
     const player = room.players.find((p) => p.id === playerIdRaw);
-    if (!player) {
+    if (!player || player.leftVoluntarily) {
       throw new GameRuleError('PLAYER_NOT_FOUND', 'Tu asiento ya no está en esta sala.');
     }
     const expectedBuf = Buffer.from(player.sessionToken);
@@ -224,7 +249,7 @@ export class RoomManager {
       const room = this.rooms.get(roomCode);
       if (!room) return null;
       const player = room.players.find((p) => p.id === playerId);
-      if (!player) return null;
+      if (!player || player.leftVoluntarily) return null;
       if (player.connected !== connected) {
         player.connected = connected;
         room.version += 1;

@@ -347,7 +347,7 @@ test('SincronizaciÃ³n multijugador real (3 clientes WS), concurrencia, reconexiÃ
       ...liveRoom.discardPile.map((c) => c.id),
     ]);
     assert.equal(match2PoolIds.size, 55);
-    assert.equal(liveRoom.deckTemplate.length, 72);
+    assert.equal(liveRoom.deckTemplate.length, 105);
     let diffCount = 0;
     for (const id of match2PoolIds) {
       if (!match1PoolIds.has(id)) diffCount++;

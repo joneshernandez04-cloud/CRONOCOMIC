@@ -19,6 +19,49 @@ interface ConnectedClient {
   playerId: string | null;
 }
 
+const HASHED_VITE_ASSET_RE =
+  /^assets\/[^/]+-[A-Za-z0-9_-]{8,}\.(?:js|mjs|css|woff2?|ttf|otf|png|jpe?g|webp|avif|svg)$/;
+
+/**
+ * Computes the HTTP Cache-Control header for files served from `dist/` in production:
+ * - HTML entrypoints: `no-cache, must-revalidate` so new deployments are picked up immediately.
+ * - Vite content-hashed bundles (`dist/assets/<name>-<hash>.(js|css|...)`): 1-year `immutable`.
+ * - Stable unversioned static assets (card illustrations, UI images, SVGs): `public, max-age=0, must-revalidate`
+ *   paired with ETag/Last-Modified so unchanged files return 304 and updated assets are never served stale.
+ */
+export function getStaticCacheControl(relativePath: string): string {
+  const normalized = relativePath.replace(/\\/g, '/').replace(/^\/+/, '');
+  if (normalized.endsWith('.html')) {
+    return 'no-cache, must-revalidate';
+  }
+  if (HASHED_VITE_ASSET_RE.test(normalized)) {
+    return 'public, max-age=31536000, immutable';
+  }
+  return 'public, max-age=0, must-revalidate';
+}
+
+export function mountProductionStaticAssets(app: express.Express, distDir: string): void {
+  app.use(
+    express.static(distDir, {
+      etag: true,
+      lastModified: true,
+      setHeaders: (res, filePath) => {
+        const rel = path.relative(distDir, filePath);
+        res.setHeader('Cache-Control', getStaticCacheControl(rel));
+      },
+    })
+  );
+
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/') || req.path === '/api' || req.path === '/ws') {
+      next();
+      return;
+    }
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
+
 export function createGameServer(roomManager: RoomManager = new RoomManager()) {
   const app = express();
   app.set('trust proxy', 1);
@@ -83,15 +126,20 @@ export function createGameServer(roomManager: RoomManager = new RoomManager()) {
     return false;
   }
 
-  // REST API routes (never return secret card dates)
+  // REST API routes (never cached by browsers or shared proxies; never return secret card dates)
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'private, no-store, max-age=0');
+    next();
+  });
+
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, activeRooms: roomManager.getRoomCount() });
   });
 
   app.post('/api/rooms', async (req, res) => {
     try {
-      const { nickname, avatarId, firebaseUid } = req.body ?? {};
-      const result = await roomManager.createRoom({ nickname, avatarId, firebaseUid });
+      const { nickname, avatarId, edition, firebaseUid } = req.body ?? {};
+      const result = await roomManager.createRoom({ nickname, avatarId, edition, firebaseUid });
       res.status(201).json(result);
     } catch (err) {
       if (err instanceof GameRuleError) {
@@ -298,7 +346,8 @@ function parseCliArg(flag: string): string | undefined {
   return prefixed ? prefixed.slice(flag.length + 1) : undefined;
 }
 
-const RESOLVED_PORT = Number(parseCliArg('--port') || process.env.PORT || PORT || 3000);
+const CLI_PORT = parseCliArg('--port');
+const RESOLVED_PORT = Number(CLI_PORT || (IS_PROD ? process.env.PORT || PORT : 3000));
 const RESOLVED_HOST = parseCliArg('--host') || '0.0.0.0';
 
 async function startServer() {
@@ -307,11 +356,36 @@ async function startServer() {
 
   if (IS_PROD) {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
-    });
+    mountProductionStaticAssets(app, distDir);
   } else {
+    // DEV-ONLY isolated preview route for Tanda 1 staging art (never mounted in production;
+    // keeps public/assets/manga-cards/ frozen at 72 and src/assets/images/ frozen at 69).
+    const TANDA1_ART_DIR = path.resolve(
+      __dirname,
+      '.aistudio/artifacts/brain/1d9bc257-c4d3-43dd-b154-4230fa3498ac/manga_expansion_art_v1'
+    );
+    const TANDA1_ALLOWED_REL_RE =
+      /^(?:webp_q85\/[a-z0-9_]+\.webp|previews_136x102\/[a-z0-9_]+\.png|qa_sheets\/[a-z0-9_]+\.png|manifest_tanda_1\.json|SHA256SUMS_TANDA_1\.txt)$/;
+
+    app.get('/__dev/manga-expansion-tanda1/*', (req, res) => {
+      const relPath = (req.params as Record<string, string>)[0] ?? '';
+      if (!TANDA1_ALLOWED_REL_RE.test(relPath)) {
+        res.status(404).end();
+        return;
+      }
+      const resolved = path.resolve(TANDA1_ART_DIR, relPath);
+      if (!resolved.startsWith(`${TANDA1_ART_DIR}${path.sep}`)) {
+        res.status(403).end();
+        return;
+      }
+      res.setHeader('Cache-Control', 'no-store');
+      res.sendFile(resolved, (err) => {
+        if (err && !res.headersSent) {
+          res.status(404).end();
+        }
+      });
+    });
+
     let vitePromise: Promise<{
       middlewares: express.RequestHandler;
       close: () => Promise<void>;
