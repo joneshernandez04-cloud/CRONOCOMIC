@@ -122,9 +122,11 @@ service cloud.firestore {
         && userId == request.auth.uid
         && isValidUserProfile(incoming())
         && incoming().uid == existing().uid
+        && incoming().gamesPlayed == existing().gamesPlayed
+        && incoming().gamesWon == existing().gamesWon
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'avatarId', 'gamesPlayed', 'gamesWon', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'avatarId', 'updatedAt']);
       allow delete: if false;
     }
 
@@ -182,16 +184,12 @@ service cloud.firestore {
         && existing().ownerUid == request.auth.uid;
       allow list: if isSignedIn()
         && resource.data.ownerUid == request.auth.uid;
-      allow create: if isVerifiedUser()
-        && isValidId(matchId)
-        && isValidMatchHistory(incoming())
-        && incoming().matchId == matchId
-        && incoming().ownerUid == request.auth.uid
-        && incoming().createdAt == request.time;
-      allow update: if false;
-      allow delete: if isVerifiedUser()
-        && isValidId(matchId)
-        && existing().ownerUid == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    // Collection: /officialMatches/{matchId} (server-only via Firebase Admin)
+    match /officialMatches/{matchId} {
+      allow read, write: if false;
     }
   }
 }

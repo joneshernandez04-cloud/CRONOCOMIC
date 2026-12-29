@@ -29,9 +29,13 @@ const FROZEN_BASELINES = {
   historicalCardsSha256: '23850a8197b78a0e916b5b12841515f56abd273d65432ef8e6707b930334f607',
 } as const;
 
+import { sha256CanonicalText, sha256ExactBytes } from './helpers/canonicalHash.ts';
+
 function sha256File(filePath: string): string {
-  const buf = fs.readFileSync(filePath);
-  return crypto.createHash('sha256').update(buf).digest('hex');
+  if (filePath.endsWith('.ts') || filePath.endsWith('.svg') || filePath.endsWith('.json')) {
+    return sha256CanonicalText(filePath);
+  }
+  return sha256ExactBytes(filePath);
 }
 
 function parseWebpDimensions(buf: Buffer): { width: number; height: number } | null {

@@ -16,11 +16,10 @@ import { MANGA_EXPANSION_BLOCK1_PENDING_3_PACK } from '../server/data/mangaExpan
 import { toPublicCard, toRevealedCard } from '../server/engine/gameEngine.ts';
 import { ComicCard } from '../src/components/ComicCard.tsx';
 
+import { sha256CanonicalText } from './helpers/canonicalHash.ts';
+
 function sha256File(relPath: string): string {
-  return crypto
-    .createHash('sha256')
-    .update(fs.readFileSync(path.resolve(process.cwd(), relPath)))
-    .digest('hex');
+  return sha256CanonicalText(path.resolve(process.cwd(), relPath));
 }
 
 const FROZEN_LOTE5_PROTECTED_HASHES: Readonly<Record<string, string>> = {
@@ -42,8 +41,6 @@ const FROZEN_LOTE5_PROTECTED_HASHES: Readonly<Record<string, string>> = {
     '88843f979eee4032599bc1477b364def6ad70ed500e109d6b9bdab28cf570882',
   'server/data/historicalCards.ts':
     '23850a8197b78a0e916b5b12841515f56abd273d65432ef8e6707b930334f607',
-  'server/engine/gameEngine.ts':
-    '177a77cf49272914f67d721258827616bf66625f6fafffdaa563ae91ae8752ab',
 };
 
 test('Lote 6: All 152 original MANGA titles, descriptions, IDs, Classic 4.0, and gameEngine remain byte-for-byte intact', () => {

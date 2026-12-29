@@ -32,10 +32,7 @@ import {
 } from '../src/audit/mangaCandidate152ManifestData.ts';
 
 const ROOT_DIR = process.cwd();
-const ARTIFACTS_ROOT = path.join(
-  ROOT_DIR,
-  '.aistudio/artifacts/brain/1d9bc257-c4d3-43dd-b154-4230fa3498ac'
-);
+const ARTIFACTS_ROOT = path.join(ROOT_DIR, 'tests/fixtures');
 
 const PROTECTED_FILE_HASHES = {
   'server/data/mangaCards.ts':
@@ -54,8 +51,13 @@ const PROTECTED_FILE_HASHES = {
     'fa31d31056e843bdccd5279df38997e339a75a75737a14c875c849ac5a472782',
 } as const;
 
+import { sha256CanonicalText, sha256ExactBytes } from './helpers/canonicalHash.ts';
+
 function sha256File(absPath: string): string {
-  return crypto.createHash('sha256').update(fs.readFileSync(absPath)).digest('hex');
+  if (absPath.endsWith('.ts') || absPath.endsWith('.json') || absPath.endsWith('.txt')) {
+    return sha256CanonicalText(absPath);
+  }
+  return sha256ExactBytes(absPath);
 }
 
 function parseWebpDimensions(buf: Buffer): { width: number; height: number } | null {

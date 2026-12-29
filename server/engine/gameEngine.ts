@@ -11,6 +11,7 @@ import type {
   TiebreakerOutcome,
 } from '../../shared/types.ts';
 import type { DeckCardRecord } from '../data/catalogRegistry.ts';
+import { ActionIdLedger } from '../security/actionLedger.ts';
 
 export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 6;
@@ -23,6 +24,8 @@ export interface ServerPlayer {
   avatarId: AvatarId;
   firebaseUid: string | null;
   sessionToken: string;
+  /** Optional SHA-256 hash used when a player seat is rehydrated from persistent storage without plaintext tokens. */
+  sessionTokenHash?: string;
   ready: boolean;
   connected: boolean;
   leftVoluntarily: boolean;
@@ -55,7 +58,8 @@ export interface ServerRoomState {
   tiedWinnerIds: string[];
   finishReason: FinishReason | null;
   hadTiebreaker: boolean;
-  processedActionIds: Set<string>;
+  matchSequence: number;
+  processedActionIds: ActionIdLedger;
   deckTemplate: DeckCardRecord[];
   createdAt: number;
 }
@@ -141,7 +145,6 @@ export function sanitizeRoomForClient(room: ServerRoomState): RoomPublicState {
     id: p.id,
     nickname: p.nickname,
     avatarId: p.avatarId,
-    firebaseUid: p.firebaseUid,
     ready: p.ready,
     connected: p.connected,
     eliminated: p.eliminated,
@@ -186,7 +189,8 @@ export function createRoomState(
   roomCode: string,
   hostInput: NewPlayerInput,
   deckTemplate: DeckCardRecord[],
-  edition: GameEdition = 'classic'
+  edition: GameEdition = 'classic',
+  ledgerOptions?: { maxEntries?: number; ttlMs?: number }
 ): ServerRoomState {
   if (deckTemplate.length < MAX_PLAYERS * INITIAL_HAND_SIZE + 1) {
     throw new GameRuleError(
@@ -231,7 +235,8 @@ export function createRoomState(
     tiedWinnerIds: [],
     finishReason: null,
     hadTiebreaker: false,
-    processedActionIds: new Set<string>(),
+    matchSequence: 0,
+    processedActionIds: new ActionIdLedger(ledgerOptions),
     deckTemplate: deckTemplate.map((c) => ({ ...c })),
     createdAt: Date.now(),
   };
@@ -491,7 +496,10 @@ export function startGame(
   room.roundNumber = 1;
   room.roundTurnOrder = order;
   room.turnPointer = 0;
-  room.processedActionIds.add(actionId);
+  room.matchSequence += 1;
+  if (!room.processedActionIds.tryAdd(actionId)) {
+    throw new GameRuleError('ACTION_LEDGER_FULL', 'Límite de acciones recientes alcanzado. Inténtalo de nuevo.');
+  }
   room.version += 1;
 }
 
@@ -747,7 +755,9 @@ export function playCard(
   };
 
   room.lastMove = moveResult;
-  room.processedActionIds.add(actionId);
+  if (!room.processedActionIds.tryAdd(actionId)) {
+    throw new GameRuleError('ACTION_LEDGER_FULL', 'Límite de acciones recientes alcanzado. Inténtalo de nuevo.');
+  }
   room.version += 1;
   return moveResult;
 }
@@ -800,6 +810,8 @@ export function resetRoomForRematch(
     room.startingPlayerId = room.hostId;
   }
 
-  room.processedActionIds.add(actionId);
+  if (!room.processedActionIds.tryAdd(actionId)) {
+    throw new GameRuleError('ACTION_LEDGER_FULL', 'Límite de acciones recientes alcanzado. Inténtalo de nuevo.');
+  }
   room.version += 1;
 }

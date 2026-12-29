@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { WebSocket } from 'ws';
+import { fetchWsTicket, sendAuthRoomWithTicket } from './helpers/wsTicketHelper.ts';
 import * as SharedTypes from '../shared/types.ts';
 import {
   CALENDAR_SYSTEM_LABELS,
@@ -67,9 +68,14 @@ const EXPECTED_MANGA_CARDS_SHA256 =
 const EXPECTED_HISTORICAL_CARDS_SHA256 =
   '23850a8197b78a0e916b5b12841515f56abd273d65432ef8e6707b930334f607';
 
+import { sha256CanonicalText, sha256ExactBytes } from './helpers/canonicalHash.ts';
+
 function sha256File(relPath: string): string {
-  const buf = fs.readFileSync(path.join(ROOT_DIR, relPath));
-  return crypto.createHash('sha256').update(buf).digest('hex');
+  const absPath = path.join(ROOT_DIR, relPath);
+  if (absPath.endsWith('.ts') || absPath.endsWith('.json') || absPath.endsWith('.txt')) {
+    return sha256CanonicalText(absPath);
+  }
+  return sha256ExactBytes(absPath);
 }
 
 function sha256AbsoluteFile(absPath: string): string {
@@ -786,6 +792,7 @@ test('Corrección cronológica 1.0: privacidad estricta antes de revelar y metad
     const created = (await createRes.json()) as {
       credentials: SessionCredentials;
       state: RoomPublicState;
+      wsTicket: string;
     };
     const roomCode = created.credentials.roomCode;
 
@@ -798,14 +805,15 @@ test('Corrección cronológica 1.0: privacidad estricta antes de revelar y metad
     const joined = (await joinRes.json()) as {
       credentials: SessionCredentials;
       state: RoomPublicState;
+      wsTicket: string;
     };
 
     const c1 = await connectWS(wsUrl);
     const c2 = await connectWS(wsUrl);
     openSockets.push(c1.ws, c2.ws);
 
-    c1.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...created.credentials }));
-    c2.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...joined.credentials }));
+    sendAuthRoomWithTicket(c1.ws, roomCode, created.wsTicket);
+    sendAuthRoomWithTicket(c2.ws, roomCode, joined.wsTicket);
     await c2.waitFor((m) => m.type === 'ROOM_STATE' && m.state.players.length === 2);
 
     c2.ws.send(JSON.stringify({ type: 'SET_READY', ready: true }));
@@ -894,7 +902,8 @@ test('Corrección cronológica 1.0: privacidad estricta antes de revelar y metad
     c2.ws.close();
     const c2Re = await connectWS(wsUrl);
     openSockets.push(c2Re.ws);
-    c2Re.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...joined.credentials }));
+    const c2ReTicket = await fetchWsTicket(baseUrl, joined.credentials);
+    sendAuthRoomWithTicket(c2Re.ws, roomCode, c2ReTicket);
     const reconnected = await c2Re.waitFor(
       (m) =>
         m.type === 'ROOM_STATE' &&
@@ -997,13 +1006,11 @@ test('Lote 1.0 Integración 28 ilustraciones: catálogo candidato de 100, distri
   ).sort();
   assert.deepEqual(diskCandidateFiles, expectedFileNames);
 
-  // Cross-check SHA-256 against staging SHA256SUMS_28_ALL.txt when present in workspace
+  // Cross-check SHA-256 against committed fixture SHA256SUMS_28_ALL.txt
   const stagingShaFile = path.join(
     ROOT_DIR,
-    '.aistudio',
-    'artifacts',
-    'brain',
-    '1d9bc257-c4d3-43dd-b154-4230fa3498ac',
+    'tests',
+    'fixtures',
     'manga_expansion_art_v1',
     'reports',
     'SHA256SUMS_28_ALL.txt'

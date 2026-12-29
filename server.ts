@@ -1,11 +1,39 @@
+import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import compression from 'compression';
 import express from 'express';
+import { rateLimit } from 'express-rate-limit';
+import helmet from 'helmet';
 import { WebSocket, WebSocketServer } from 'ws';
-import type { ClientWSMessage, RoomPublicState, ServerWSMessage } from './shared/types.ts';
+import type { RoomPublicState, ServerWSMessage } from './shared/types.ts';
 import { GameRuleError } from './server/engine/gameEngine.ts';
 import { RoomManager } from './server/roomManager.ts';
+import { checkNeonHealth, createNeonPool, type SqlPool } from './server/persistence/neonDb.ts';
+import { NeonStatsStore } from './server/persistence/neonStatsStore.ts';
+import { NeonRoomRepository } from './server/persistence/roomRepository.ts';
+import {
+  isOriginAllowed,
+  loadSecurityConfig,
+  type SecurityConfig,
+} from './server/security/config.ts';
+import {
+  createDefaultTokenVerifier,
+  createOptionalFirebaseAuth,
+  createRequireFirebaseAuth,
+  type AuthenticatedRequest,
+  type TokenVerifier,
+} from './server/security/firebaseAdmin.ts';
+import {
+  clientWSMessageSchema,
+  createRoomBodySchema,
+  joinRoomBodySchema,
+  roomCodeParamSchema,
+  sessionBodySchema,
+  updateProfileBodySchema,
+} from './server/security/validation.ts';
+import { WsTicketStore } from './server/security/wsTickets.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,12 +43,17 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 
 interface ConnectedClient {
   ws: WebSocket;
+  ip: string;
   roomCode: string | null;
   playerId: string | null;
+  isAlive: boolean;
+  msgCount: number;
+  windowStart: number;
+  authTimer: NodeJS.Timeout | null;
 }
 
 const HASHED_VITE_ASSET_RE =
-  /^assets\/[^/]+-[A-Za-z0-9_-]{8,}\.(?:js|mjs|css|woff2?|ttf|otf|png|jpe?g|webp|avif|svg)$/;
+  /^(?:assets\/[^/]+-[A-Za-z0-9_-]{8,}\.(?:js|mjs|css|woff2?|ttf|otf|png|jpe?g|webp|avif|svg)|assets\/classic-optimized\/[a-z0-9_]+-\d+w-[a-f0-9]{8}\.(?:avif|webp))$/;
 
 /**
  * Computes the HTTP Cache-Control header for files served from `dist/` in production:
@@ -48,6 +81,11 @@ export function mountProductionStaticAssets(app: express.Express, distDir: strin
       setHeaders: (res, filePath) => {
         const rel = path.relative(distDir, filePath);
         res.setHeader('Cache-Control', getStaticCacheControl(rel));
+        if (filePath.endsWith('.avif')) {
+          res.setHeader('Content-Type', 'image/avif');
+        } else if (filePath.endsWith('.webp')) {
+          res.setHeader('Content-Type', 'image/webp');
+        }
       },
     })
   );
@@ -62,15 +100,140 @@ export function mountProductionStaticAssets(app: express.Express, distDir: strin
   });
 }
 
-export function createGameServer(roomManager: RoomManager = new RoomManager()) {
+export interface GameServerOptions {
+  security?: Partial<SecurityConfig>;
+  tokenVerifier?: TokenVerifier;
+  wsTickets?: WsTicketStore;
+  dbPool?: SqlPool | null;
+  neonStatsStore?: NeonStatsStore | null;
+  /**
+   * When true, legacy AUTH_ROOM with playerId+sessionToken is accepted (disabled by default in production).
+   */
+  allowLegacySessionTokenWsAuth?: boolean;
+}
+
+function getClientIp(req: http.IncomingMessage, trustProxy: number | boolean): string {
+  if (trustProxy) {
+    const xff = req.headers['x-forwarded-for'];
+    if (typeof xff === 'string' && xff.trim().length > 0) {
+      const parts = xff.split(',').map((s) => s.trim()).filter(Boolean);
+      if (parts.length > 0) {
+        const hopIndex = typeof trustProxy === 'number' ? Math.max(0, parts.length - trustProxy) : 0;
+        return parts[hopIndex] || parts[0];
+      }
+    }
+  }
+  return req.socket.remoteAddress || 'unknown';
+}
+
+export function createGameServer(
+  roomManager: RoomManager = new RoomManager(),
+  options: GameServerOptions = {}
+) {
+  const security = loadSecurityConfig(options.security);
+  const tokenVerifier = options.tokenVerifier ?? createDefaultTokenVerifier();
+  const optionalAuth = createOptionalFirebaseAuth(tokenVerifier);
+  const requireAuth = createRequireFirebaseAuth(tokenVerifier);
+  const dbPool = options.dbPool ?? null;
+  const neonStatsStore = options.neonStatsStore ?? (dbPool ? new NeonStatsStore(dbPool) : null);
+  const wsTickets =
+    options.wsTickets ?? new WsTicketStore({ ttlMs: security.wsTicketTtlMs });
+  const allowLegacyWsAuth = options.allowLegacySessionTokenWsAuth ?? false;
+
   const app = express();
-  app.set('trust proxy', 1);
+  app.set('trust proxy', security.trustProxy);
+  app.disable('x-powered-by');
+  app.use(compression());
+
+  // Security headers via Helmet (CSP tuned for React, Google/Firebase Auth, local art, and WebSockets)
+  app.use(
+    helmet({
+      crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+      contentSecurityPolicy: {
+        useDefaults: false,
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", 'https://apis.google.com', 'https://www.gstatic.com'],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
+          imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+          connectSrc: [
+            "'self'",
+            'ws:',
+            'wss:',
+            'https://*.googleapis.com',
+            'https://*.firebaseio.com',
+            'https://*.firebaseapp.com',
+            'https://identitytoolkit.googleapis.com',
+            'https://securetoken.googleapis.com',
+            'https://firestore.googleapis.com',
+          ],
+          frameSrc: [
+            "'self'",
+            'https://*.firebaseapp.com',
+            'https://accounts.google.com',
+          ],
+          objectSrc: ["'none'"],
+          baseUri: ["'self'"],
+          formAction: ["'self'"],
+        },
+      },
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    })
+  );
+
   app.use(express.json({ limit: '16kb' }));
 
+  const createRoomLimiter = rateLimit({
+    windowMs: security.rateLimitWindowMs,
+    limit: security.rateLimitCreateRoomMax,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: { code: 'RATE_LIMITED', message: 'Demasiadas solicitudes para crear salas. Intenta más tarde.' },
+  });
+
+  const joinRoomLimiter = rateLimit({
+    windowMs: security.rateLimitWindowMs,
+    limit: security.rateLimitJoinRoomMax,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: { code: 'RATE_LIMITED', message: 'Demasiados intentos para unirse a salas. Intenta más tarde.' },
+  });
+
+  const sessionLimiter = rateLimit({
+    windowMs: security.rateLimitWindowMs,
+    limit: security.rateLimitSessionMax,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: { code: 'RATE_LIMITED', message: 'Demasiadas validaciones de sesión. Intenta más tarde.' },
+  });
+
   const server = http.createServer(app);
-  const wss = new WebSocketServer({ server, path: '/ws' });
+  server.headersTimeout = Math.max(5_000, security.wsHandshakeTimeoutMs);
+  const wss = new WebSocketServer({
+    server,
+    path: '/ws',
+    maxPayload: security.maxWsPayloadBytes,
+    verifyClient: (info, done) => {
+      if (!isOriginAllowed(info.origin, security)) {
+        done(false, 403, 'Origin not allowed');
+        return;
+      }
+      if (clients.size >= security.maxWsConnections) {
+        done(false, 503, 'Too many connections');
+        return;
+      }
+      const ip = getClientIp(info.req, security.trustProxy);
+      if ((connectionsByIp.get(ip) ?? 0) >= security.maxWsConnectionsPerIp) {
+        done(false, 429, 'Too many connections from IP');
+        return;
+      }
+      done(true);
+    },
+  });
 
   const clients = new Set<ConnectedClient>();
+  const connectionsByIp = new Map<string, number>();
   const roomSockets = new Map<string, Set<ConnectedClient>>();
 
   function sendWS(ws: WebSocket, msg: ServerWSMessage): void {
@@ -126,41 +289,146 @@ export function createGameServer(roomManager: RoomManager = new RoomManager()) {
     return false;
   }
 
+  // Native WebSocket Ping/Pong heartbeat to detect and close dead sockets
+  const heartbeatTimer = setInterval(() => {
+    for (const client of clients) {
+      if (!client.isAlive) {
+        client.ws.terminate();
+        continue;
+      }
+      client.isAlive = false;
+      if (client.ws.readyState === WebSocket.OPEN) {
+        client.ws.ping();
+      }
+    }
+  }, security.wsHeartbeatIntervalMs);
+  heartbeatTimer.unref();
+
+  wss.on('close', () => {
+    clearInterval(heartbeatTimer);
+    for (const client of clients) {
+      if (client.authTimer) {
+        clearTimeout(client.authTimer);
+        client.authTimer = null;
+      }
+    }
+  });
+
   // REST API routes (never cached by browsers or shared proxies; never return secret card dates)
   app.use('/api', (_req, res, next) => {
     res.setHeader('Cache-Control', 'private, no-store, max-age=0');
     next();
   });
 
-  app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, activeRooms: roomManager.getRoomCount() });
+  app.get('/api/health', async (_req, res) => {
+    const db = await checkNeonHealth(dbPool);
+    res.json({ ok: true, activeRooms: roomManager.getRoomCount(), db });
   });
 
-  app.post('/api/rooms', async (req, res) => {
+  app.get('/api/me/profile', requireAuth, async (req: AuthenticatedRequest, res) => {
+    if (!neonStatsStore) {
+      res.status(503).json({ code: 'DB_NOT_CONFIGURED', message: 'Base de datos no configurada.' });
+      return;
+    }
     try {
-      const { nickname, avatarId, edition, firebaseUid } = req.body ?? {};
-      const result = await roomManager.createRoom({ nickname, avatarId, edition, firebaseUid });
-      res.status(201).json(result);
+      const profile = await neonStatsStore.getUserProfile(req.authUser!.uid);
+      res.json({ profile });
+    } catch {
+      res.status(500).json({ code: 'INTERNAL_ERROR', message: 'Error al cargar el perfil.' });
+    }
+  });
+
+  app.patch('/api/me/profile', requireAuth, async (req: AuthenticatedRequest, res) => {
+    if (!neonStatsStore) {
+      res.status(503).json({ code: 'DB_NOT_CONFIGURED', message: 'Base de datos no configurada.' });
+      return;
+    }
+    const parsed = updateProfileBodySchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ code: 'INVALID_PAYLOAD', message: 'Datos de perfil inválidos.' });
+      return;
+    }
+    try {
+      const profile = await neonStatsStore.updateUserProfile(
+        req.authUser!.uid,
+        parsed.data.nickname,
+        parsed.data.avatarId
+      );
+      res.json({ profile });
+    } catch {
+      res.status(500).json({ code: 'INTERNAL_ERROR', message: 'Error al actualizar el perfil.' });
+    }
+  });
+
+  app.get('/api/me/matches', requireAuth, async (req: AuthenticatedRequest, res) => {
+    if (!neonStatsStore) {
+      res.status(503).json({ code: 'DB_NOT_CONFIGURED', message: 'Base de datos no configurada.' });
+      return;
+    }
+    const limitParam = Number.parseInt(String(req.query.limit ?? '10'), 10);
+    const safeLimit = Number.isFinite(limitParam) ? Math.max(1, Math.min(50, limitParam)) : 10;
+    try {
+      const matches = await neonStatsStore.getRecentMatches(req.authUser!.uid, safeLimit);
+      res.json({ matches });
+    } catch {
+      res.status(500).json({ code: 'INTERNAL_ERROR', message: 'Error al cargar el historial.' });
+    }
+  });
+
+  app.post('/api/rooms', createRoomLimiter, optionalAuth, async (req: AuthenticatedRequest, res) => {
+    const parsed = createRoomBodySchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ code: 'INVALID_PAYLOAD', message: 'Datos para crear la sala inválidos.' });
+      return;
+    }
+    try {
+      const result = await roomManager.createRoom({
+        nickname: parsed.data.nickname,
+        avatarId: parsed.data.avatarId,
+        edition: parsed.data.edition,
+        verifiedFirebaseUid: req.authUser?.uid ?? null,
+      });
+      const { ticket, expiresAt } = wsTickets.issue({
+        roomCode: result.state.roomCode,
+        playerId: result.credentials.playerId,
+        firebaseUid: req.authUser?.uid ?? null,
+      });
+      res.status(201).json({ ...result, wsTicket: ticket, wsTicketExpiresAt: expiresAt });
     } catch (err) {
       if (err instanceof GameRuleError) {
-        res.status(400).json({ code: err.code, message: err.message });
+        const status = err.code === 'SERVER_CAPACITY' ? 503 : 400;
+        res.status(status).json({ code: err.code, message: err.message });
         return;
       }
       res.status(500).json({ code: 'INTERNAL_ERROR', message: 'Error al crear la sala.' });
     }
   });
 
-  app.post('/api/rooms/:code/join', async (req, res) => {
+  app.post('/api/rooms/:code/join', joinRoomLimiter, optionalAuth, async (req: AuthenticatedRequest, res) => {
+    const codeParsed = roomCodeParamSchema.safeParse(req.params.code);
+    if (!codeParsed.success) {
+      res.status(400).json({ code: 'INVALID_ROOM_CODE', message: 'El código de sala debe tener 6 caracteres alfanuméricos.' });
+      return;
+    }
+    const bodyParsed = joinRoomBodySchema.safeParse(req.body ?? {});
+    if (!bodyParsed.success) {
+      res.status(400).json({ code: 'INVALID_PAYLOAD', message: 'Datos para unirse a la sala inválidos.' });
+      return;
+    }
     try {
-      const { nickname, avatarId, firebaseUid } = req.body ?? {};
       const result = await roomManager.joinRoom({
-        roomCode: req.params.code,
-        nickname,
-        avatarId,
-        firebaseUid,
+        roomCode: codeParsed.data,
+        nickname: bodyParsed.data.nickname,
+        avatarId: bodyParsed.data.avatarId,
+        verifiedFirebaseUid: req.authUser?.uid ?? null,
+      });
+      const { ticket, expiresAt } = wsTickets.issue({
+        roomCode: result.state.roomCode,
+        playerId: result.credentials.playerId,
+        firebaseUid: req.authUser?.uid ?? null,
       });
       broadcastRoomState(result.state.roomCode, result.state);
-      res.status(200).json(result);
+      res.status(200).json({ ...result, wsTicket: ticket, wsTicketExpiresAt: expiresAt });
     } catch (err) {
       if (err instanceof GameRuleError) {
         const status = err.code === 'ROOM_NOT_FOUND' ? 404 : 400;
@@ -171,11 +439,29 @@ export function createGameServer(roomManager: RoomManager = new RoomManager()) {
     }
   });
 
-  app.post('/api/rooms/:code/session', (req, res) => {
+  app.post('/api/rooms/:code/session', sessionLimiter, async (req, res) => {
+    const codeParsed = roomCodeParamSchema.safeParse(req.params.code);
+    if (!codeParsed.success) {
+      res.status(400).json({ code: 'INVALID_ROOM_CODE', message: 'El código de sala debe tener 6 caracteres alfanuméricos.' });
+      return;
+    }
+    const bodyParsed = sessionBodySchema.safeParse(req.body ?? {});
+    if (!bodyParsed.success) {
+      res.status(400).json({ code: 'INVALID_PAYLOAD', message: 'Credenciales de sesión inválidas.' });
+      return;
+    }
     try {
-      const { playerId, sessionToken } = req.body ?? {};
-      const verified = roomManager.verifySession(req.params.code, playerId, sessionToken);
-      res.status(200).json({ state: verified.state });
+      const verified = await roomManager.verifySessionWithRehydration(
+        codeParsed.data,
+        bodyParsed.data.playerId,
+        bodyParsed.data.sessionToken
+      );
+      const { ticket, expiresAt } = wsTickets.issue({
+        roomCode: verified.roomCode,
+        playerId: verified.playerId,
+        firebaseUid: verified.firebaseUid,
+      });
+      res.status(200).json({ state: verified.state, wsTicket: ticket, wsTicketExpiresAt: expiresAt });
     } catch (err) {
       if (err instanceof GameRuleError) {
         const status = err.code === 'ROOM_NOT_FOUND' ? 404 : 401;
@@ -187,23 +473,74 @@ export function createGameServer(roomManager: RoomManager = new RoomManager()) {
   });
 
   // WebSocket real-time synchronization
-  wss.on('connection', (ws) => {
-    const client: ConnectedClient = { ws, roomCode: null, playerId: null };
+  wss.on('connection', (ws, req) => {
+    const ip = getClientIp(req, security.trustProxy);
+    const client: ConnectedClient = {
+      ws,
+      ip,
+      roomCode: null,
+      playerId: null,
+      isAlive: true,
+      msgCount: 0,
+      windowStart: Date.now(),
+      authTimer: null,
+    };
+
     clients.add(client);
+    connectionsByIp.set(ip, (connectionsByIp.get(ip) ?? 0) + 1);
+
+    // Close unauthenticated sockets that fail to complete AUTH_ROOM within timeout
+    client.authTimer = setTimeout(() => {
+      if (!client.roomCode || !client.playerId) {
+        sendWS(ws, {
+          type: 'ACTION_ERROR',
+          code: 'AUTH_TIMEOUT',
+          message: 'Tiempo de autenticación agotado.',
+        });
+        ws.close(1008, 'Auth timeout');
+      }
+    }, security.wsAuthTimeoutMs);
+    client.authTimer.unref();
+
+    ws.on('pong', () => {
+      client.isAlive = true;
+    });
+
+    ws.on('error', () => {
+      // Prevent malformed/oversized WS frame errors (e.g. maxPayload exceeded) from crashing the process
+    });
 
     ws.on('message', async (raw) => {
-      let msg: ClientWSMessage;
+      const now = Date.now();
+      if (now - client.windowStart >= security.wsRateLimitWindowMs) {
+        client.windowStart = now;
+        client.msgCount = 0;
+      }
+      client.msgCount += 1;
+      if (client.msgCount > security.wsRateLimitMaxMessages) {
+        sendWS(ws, {
+          type: 'ACTION_ERROR',
+          code: 'RATE_LIMITED',
+          message: 'Demasiados mensajes enviados. Intenta más tarde.',
+        });
+        ws.close(1008, 'Rate limit exceeded');
+        return;
+      }
+
+      let rawJson: unknown;
       try {
-        msg = JSON.parse(raw.toString()) as ClientWSMessage;
+        rawJson = JSON.parse(raw.toString());
       } catch {
         sendWS(ws, { type: 'ACTION_ERROR', code: 'BAD_JSON', message: 'Mensaje inválido.' });
         return;
       }
 
-      if (!msg || typeof msg.type !== 'string') {
+      const parsed = clientWSMessageSchema.safeParse(rawJson);
+      if (!parsed.success) {
         sendWS(ws, { type: 'ACTION_ERROR', code: 'BAD_MESSAGE', message: 'Formato de evento inválido.' });
         return;
       }
+      const msg = parsed.data;
 
       if (msg.type === 'PING') {
         sendWS(ws, { type: 'PONG' });
@@ -212,14 +549,40 @@ export function createGameServer(roomManager: RoomManager = new RoomManager()) {
 
       try {
         if (msg.type === 'AUTH_ROOM') {
-          const verified = roomManager.verifySession(msg.roomCode, msg.playerId, msg.sessionToken);
-          client.playerId = verified.playerId;
-          attachSocketToRoom(client, verified.roomCode);
-          const updated = await roomManager.setPlayerConnected(verified.roomCode, verified.playerId, true);
-          if (updated) {
-            broadcastRoomState(verified.roomCode, updated);
+          let verifiedRoomCode: string;
+          let verifiedPlayerId: string;
+          let verifiedState: RoomPublicState;
+
+          if (msg.wsTicket) {
+            const claims = wsTickets.consume(msg.wsTicket, msg.roomCode);
+            if (!claims) {
+              throw new GameRuleError('INVALID_WS_TICKET', 'Ticket de conexión inválido o expirado.');
+            }
+            const seat = roomManager.verifyActiveSeat(claims.roomCode, claims.playerId);
+            verifiedRoomCode = seat.roomCode;
+            verifiedPlayerId = seat.playerId;
+            verifiedState = seat.state;
+          } else if (allowLegacyWsAuth && msg.playerId && msg.sessionToken) {
+            const verified = roomManager.verifySession(msg.roomCode, msg.playerId, msg.sessionToken);
+            verifiedRoomCode = verified.roomCode;
+            verifiedPlayerId = verified.playerId;
+            verifiedState = verified.state;
           } else {
-            sendWS(ws, { type: 'ROOM_STATE', state: verified.state });
+            throw new GameRuleError('WS_TICKET_REQUIRED', 'Se requiere un ticket de conexión válido.');
+          }
+
+          if (client.authTimer) {
+            clearTimeout(client.authTimer);
+            client.authTimer = null;
+          }
+
+          client.playerId = verifiedPlayerId;
+          attachSocketToRoom(client, verifiedRoomCode);
+          const updated = await roomManager.setPlayerConnected(verifiedRoomCode, verifiedPlayerId, true);
+          if (updated) {
+            broadcastRoomState(verifiedRoomCode, updated);
+          } else {
+            sendWS(ws, { type: 'ROOM_STATE', state: verifiedState });
           }
           return;
         }
@@ -237,39 +600,24 @@ export function createGameServer(roomManager: RoomManager = new RoomManager()) {
         const playerId = client.playerId;
 
         if (msg.type === 'SET_READY') {
-          const state = await roomManager.setReady(roomCode, playerId, Boolean(msg.ready));
+          const state = await roomManager.setReady(roomCode, playerId, msg.ready);
           broadcastRoomState(roomCode, state);
           return;
         }
 
         if (msg.type === 'SET_STARTING_PLAYER') {
-          if (typeof msg.targetPlayerId !== 'string') {
-            throw new GameRuleError('INVALID_TARGET', 'Jugador objetivo no válido.');
-          }
           const state = await roomManager.setStartingPlayer(roomCode, playerId, msg.targetPlayerId);
           broadcastRoomState(roomCode, state);
           return;
         }
 
         if (msg.type === 'START_GAME') {
-          const actionId =
-            typeof msg.actionId === 'string' && msg.actionId.length > 0
-              ? msg.actionId
-              : `start_${Date.now()}`;
-          const state = await roomManager.startGame(roomCode, playerId, actionId);
+          const state = await roomManager.startGame(roomCode, playerId, msg.actionId);
           broadcastRoomState(roomCode, state);
           return;
         }
 
         if (msg.type === 'PLAY_CARD') {
-          if (
-            typeof msg.cardId !== 'string' ||
-            typeof msg.insertIndex !== 'number' ||
-            typeof msg.actionId !== 'string' ||
-            msg.actionId.length === 0
-          ) {
-            throw new GameRuleError('INVALID_PAYLOAD', 'Datos de jugada incompletos.');
-          }
           const { state } = await roomManager.playCard(
             roomCode,
             playerId,
@@ -282,11 +630,7 @@ export function createGameServer(roomManager: RoomManager = new RoomManager()) {
         }
 
         if (msg.type === 'REMATCH') {
-          const actionId =
-            typeof msg.actionId === 'string' && msg.actionId.length > 0
-              ? msg.actionId
-              : `rematch_${Date.now()}`;
-          const state = await roomManager.rematch(roomCode, playerId, actionId);
+          const state = await roomManager.rematch(roomCode, playerId, msg.actionId);
           broadcastRoomState(roomCode, state);
           return;
         }
@@ -301,7 +645,7 @@ export function createGameServer(roomManager: RoomManager = new RoomManager()) {
           return;
         }
       } catch (err) {
-        const actionId = 'actionId' in msg && typeof msg.actionId === 'string' ? msg.actionId : undefined;
+        const actionId = 'actionId' in msg ? msg.actionId : undefined;
         if (err instanceof GameRuleError) {
           sendWS(ws, {
             type: 'ACTION_ERROR',
@@ -321,7 +665,17 @@ export function createGameServer(roomManager: RoomManager = new RoomManager()) {
     });
 
     ws.on('close', async () => {
+      if (client.authTimer) {
+        clearTimeout(client.authTimer);
+        client.authTimer = null;
+      }
       clients.delete(client);
+      const nextCount = (connectionsByIp.get(client.ip) ?? 1) - 1;
+      if (nextCount <= 0) {
+        connectionsByIp.delete(client.ip);
+      } else {
+        connectionsByIp.set(client.ip, nextCount);
+      }
       const roomCode = client.roomCode;
       const playerId = client.playerId;
       detachSocketFromRoom(client);
@@ -334,7 +688,7 @@ export function createGameServer(roomManager: RoomManager = new RoomManager()) {
     });
   });
 
-  return { app, server, wss, roomManager };
+  return { app, server, wss, roomManager, wsTickets, security };
 }
 
 function parseCliArg(flag: string): string | undefined {
@@ -351,11 +705,53 @@ const RESOLVED_PORT = Number(CLI_PORT || (IS_PROD ? process.env.PORT || PORT : 3
 const RESOLVED_HOST = parseCliArg('--host') || '0.0.0.0';
 
 async function startServer() {
-  const { app, server, wss } = createGameServer();
+  const dbPool = createNeonPool(process.env.DATABASE_URL);
+  let statsStore;
+  let roomRepository;
+  if (dbPool) {
+    statsStore = new NeonStatsStore(dbPool);
+    roomRepository = new NeonRoomRepository(dbPool);
+  } else {
+    const { FirestoreAdminStatsStore } = await import('./server/persistence/statsStore.ts');
+    statsStore = new FirestoreAdminStatsStore(process.env.FIREBASE_FIRESTORE_DATABASE_ID);
+  }
+
+  const roomManager = new RoomManager(undefined, undefined, { statsStore, roomRepository });
+  if (dbPool) {
+    await roomManager.rehydrateAllActiveRooms().catch((err) => {
+      console.error('[rooms] Startup rehydration failed:', err instanceof Error ? err.message : 'UNKNOWN');
+    });
+  }
+  const { app, server, wss } = createGameServer(roomManager, { dbPool });
+  roomManager.startCleanupLoop(5 * 60 * 1000, (expiredCode) => {
+    for (const socket of wss.clients) {
+      if (socket.readyState === WebSocket.OPEN) {
+        void expiredCode;
+      }
+    }
+  });
   let viteServer: { close: () => Promise<void> } | null = null;
 
+  const gracefulShutdown = () => {
+    roomManager.stopCleanupLoop();
+    for (const socket of wss.clients) {
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.close(1012, 'Service restarting');
+      }
+    }
+    wss.close();
+    server.close(() => {
+      Promise.allSettled([
+        Promise.resolve(viteServer?.close()),
+        dbPool ? dbPool.end() : Promise.resolve(),
+      ]).finally(() => process.exit(0));
+    });
+    setTimeout(() => process.exit(0), 2500).unref();
+  };
+
   if (IS_PROD) {
-    const distDir = path.resolve(__dirname, 'dist');
+    const directDist = path.resolve(__dirname, 'dist');
+    const distDir = fs.existsSync(directDist) ? directDist : path.resolve(__dirname, '../dist');
     mountProductionStaticAssets(app, distDir);
   } else {
     // DEV-ONLY isolated preview route for Tanda 1 staging art (never mounted in production;
@@ -431,18 +827,8 @@ async function startServer() {
       });
     });
 
-    const shutdown = () => {
-      wss.close();
-      server.close(() => {
-        Promise.resolve(viteServer?.close())
-          .catch(() => {})
-          .finally(() => process.exit(0));
-      });
-      setTimeout(() => process.exit(0), 2000).unref();
-    };
-
-    process.once('SIGTERM', shutdown);
-    process.once('SIGINT', shutdown);
+    process.once('SIGTERM', gracefulShutdown);
+    process.once('SIGINT', gracefulShutdown);
     return;
   }
 
@@ -450,18 +836,8 @@ async function startServer() {
     console.log(`CRONOCOMIC server listening on http://${RESOLVED_HOST}:${RESOLVED_PORT}`);
   });
 
-  const shutdown = () => {
-    wss.close();
-    server.close(() => {
-      Promise.resolve(viteServer?.close())
-        .catch(() => {})
-        .finally(() => process.exit(0));
-    });
-    setTimeout(() => process.exit(0), 2000).unref();
-  };
-
-  process.once('SIGTERM', shutdown);
-  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', gracefulShutdown);
+  process.once('SIGINT', gracefulShutdown);
 }
 
 // Only auto-start when executed directly (not when imported in automated tests)

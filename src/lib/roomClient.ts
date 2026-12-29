@@ -13,12 +13,20 @@ export async function apiCreateRoom(params: {
   nickname: string;
   avatarId: AvatarId;
   edition: GameEdition;
-  firebaseUid?: string | null;
-}): Promise<{ credentials: SessionCredentials; state: RoomPublicState }> {
+  idToken?: string | null;
+}): Promise<{ credentials: SessionCredentials; state: RoomPublicState; wsTicket?: string }> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (params.idToken) {
+    headers.Authorization = `Bearer ${params.idToken}`;
+  }
   const res = await fetch('/api/rooms', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(params),
+    headers,
+    body: JSON.stringify({
+      nickname: params.nickname,
+      avatarId: params.avatarId,
+      edition: params.edition,
+    }),
   });
   const data = await res.json();
   if (!res.ok) {
@@ -31,16 +39,19 @@ export async function apiJoinRoom(params: {
   roomCode: string;
   nickname: string;
   avatarId: AvatarId;
-  firebaseUid?: string | null;
-}): Promise<{ credentials: SessionCredentials; state: RoomPublicState }> {
+  idToken?: string | null;
+}): Promise<{ credentials: SessionCredentials; state: RoomPublicState; wsTicket?: string }> {
   const code = encodeURIComponent(params.roomCode.trim().toUpperCase());
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (params.idToken) {
+    headers.Authorization = `Bearer ${params.idToken}`;
+  }
   const res = await fetch(`/api/rooms/${code}/join`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify({
       nickname: params.nickname,
       avatarId: params.avatarId,
-      firebaseUid: params.firebaseUid,
     }),
   });
   const data = await res.json();
@@ -120,7 +131,7 @@ export function clearActiveSession(): void {
 
 export async function apiVerifySession(
   creds: SessionCredentials
-): Promise<{ state: RoomPublicState }> {
+): Promise<{ state: RoomPublicState; wsTicket?: string }> {
   const code = encodeURIComponent(creds.roomCode.trim().toUpperCase());
   const res = await fetch(`/api/rooms/${code}/session`, {
     method: 'POST',
@@ -161,6 +172,7 @@ interface RoomSocketCallbacks {
 export class RoomSocketClient {
   private ws: WebSocket | null = null;
   private creds: SessionCredentials | null = null;
+  private initialTicket: string | null = null;
   private callbacks: RoomSocketCallbacks;
   private reconnectTimer: number | null = null;
   private pingTimer: number | null = null;
@@ -171,11 +183,12 @@ export class RoomSocketClient {
     this.callbacks = callbacks;
   }
 
-  public connect(creds: SessionCredentials): void {
+  public connect(creds: SessionCredentials, wsTicket?: string | null): void {
     this.creds = creds;
+    this.initialTicket = wsTicket ?? null;
     this.manuallyClosed = false;
     this.attempt = 0;
-    this.openSocket();
+    void this.openSocket();
   }
 
   private getWsUrl(): string {
@@ -183,10 +196,28 @@ export class RoomSocketClient {
     return `${protocol}//${window.location.host}/ws`;
   }
 
-  private openSocket(): void {
+  private async openSocket(): Promise<void> {
     if (!this.creds || this.manuallyClosed) return;
     this.cleanupTimers();
     this.callbacks.onStatusChange(this.attempt === 0 ? 'CONNECTING' : 'RECONNECTING');
+
+    let ticket = this.initialTicket;
+    this.initialTicket = null;
+    if (!ticket) {
+      try {
+        const res = await apiVerifySession(this.creds);
+        ticket = res.wsTicket ?? null;
+      } catch {
+        if (!this.manuallyClosed) {
+          this.scheduleReconnect();
+        }
+        return;
+      }
+    }
+    if (!ticket || this.manuallyClosed || !this.creds) {
+      if (!this.manuallyClosed) this.scheduleReconnect();
+      return;
+    }
 
     const socket = new WebSocket(this.getWsUrl());
     this.ws = socket;
@@ -198,8 +229,7 @@ export class RoomSocketClient {
       this.send({
         type: 'AUTH_ROOM',
         roomCode: this.creds.roomCode,
-        playerId: this.creds.playerId,
-        sessionToken: this.creds.sessionToken,
+        wsTicket: ticket,
       });
 
       this.pingTimer = window.setInterval(() => {

@@ -109,7 +109,7 @@ test('P1-1: recuperaciÃ³n de asiento tras recarga por /session + AUTH_ROOM y rec
         body: JSON.stringify({ nickname: 'HostOne', avatarId: 'explorer', edition }),
       });
       assert.equal(cRes.status, 201);
-      const host = (await cRes.json()) as { credentials: SessionCredentials; state: RoomPublicState };
+      const host = (await cRes.json()) as { credentials: SessionCredentials; state: RoomPublicState; wsTicket: string };
 
       const jRes = await fetch(`${baseUrl}/api/rooms/${host.credentials.roomCode}/join`, {
         method: 'POST',
@@ -117,14 +117,14 @@ test('P1-1: recuperaciÃ³n de asiento tras recarga por /session + AUTH_ROOM y rec
         body: JSON.stringify({ nickname: 'GuestTwo', avatarId: 'inventor' }),
       });
       assert.equal(jRes.status, 200);
-      const guest = (await jRes.json()) as { credentials: SessionCredentials; state: RoomPublicState };
+      const guest = (await jRes.json()) as { credentials: SessionCredentials; state: RoomPublicState; wsTicket: string };
 
       const wsHost = await connectWS(wsUrl);
       const wsGuest = await connectWS(wsUrl);
       openSockets.push(wsHost.ws, wsGuest.ws);
 
-      wsHost.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...host.credentials }));
-      wsGuest.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...guest.credentials }));
+      wsHost.ws.send(JSON.stringify({ type: 'AUTH_ROOM', roomCode: host.credentials.roomCode, wsTicket: host.wsTicket }));
+      wsGuest.ws.send(JSON.stringify({ type: 'AUTH_ROOM', roomCode: guest.credentials.roomCode, wsTicket: guest.wsTicket }));
       await wsHost.waitFor((m) => m.type === 'ROOM_STATE' && m.state.players.length === 2);
 
       wsGuest.ws.send(JSON.stringify({ type: 'SET_READY', ready: true }));
@@ -155,7 +155,7 @@ test('P1-1: recuperaciÃ³n de asiento tras recarga por /session + AUTH_ROOM y rec
           sessionToken: 'forged_token_value',
         }),
       });
-      assert.equal(forgedRes.status, 401);
+      assert.equal(forgedRes.status, 400);
 
       // Simulate browser reload (F5): guest WS closes, then client verifies /session and opens new WS
       wsGuest.ws.close();
@@ -174,13 +174,13 @@ test('P1-1: recuperaciÃ³n de asiento tras recarga por /session + AUTH_ROOM y rec
         }),
       });
       assert.equal(verifyRes.status, 200);
-      const verified = (await verifyRes.json()) as { state: RoomPublicState };
+      const verified = (await verifyRes.json()) as { state: RoomPublicState; wsTicket: string };
       assert.equal(verified.state.edition, edition);
       assert.equal(verified.state.players.length, 2, 'No debe duplicar jugadores al recargar');
 
       const wsGuestReloaded = await connectWS(wsUrl);
       openSockets.push(wsGuestReloaded.ws);
-      wsGuestReloaded.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...guest.credentials }));
+      wsGuestReloaded.ws.send(JSON.stringify({ type: 'AUTH_ROOM', roomCode: guest.credentials.roomCode, wsTicket: verified.wsTicket }));
 
       const [hostSynced, guestSynced] = await Promise.all([
         wsHost.waitFor(
@@ -225,7 +225,7 @@ test('P1-2: traspaso determinista de host en FINISHED tras LEAVE_ROOM, protecciÃ
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ nickname: 'AnaHost', avatarId: 'explorer', edition: 'manga' }),
     });
-    const pA = (await resA.json()) as { credentials: SessionCredentials; state: RoomPublicState };
+    const pA = (await resA.json()) as { credentials: SessionCredentials; state: RoomPublicState; wsTicket: string };
     const code = pA.credentials.roomCode;
 
     const resB = await fetch(`${baseUrl}/api/rooms/${code}/join`, {
@@ -233,23 +233,23 @@ test('P1-2: traspaso determinista de host en FINISHED tras LEAVE_ROOM, protecciÃ
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ nickname: 'Beto', avatarId: 'inventor' }),
     });
-    const pB = (await resB.json()) as { credentials: SessionCredentials; state: RoomPublicState };
+    const pB = (await resB.json()) as { credentials: SessionCredentials; state: RoomPublicState; wsTicket: string };
 
     const resC = await fetch(`${baseUrl}/api/rooms/${code}/join`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ nickname: 'Clara', avatarId: 'scientist' }),
     });
-    const pC = (await resC.json()) as { credentials: SessionCredentials; state: RoomPublicState };
+    const pC = (await resC.json()) as { credentials: SessionCredentials; state: RoomPublicState; wsTicket: string };
 
     const wsA = await connectWS(wsUrl);
     const wsB = await connectWS(wsUrl);
     const wsC = await connectWS(wsUrl);
     openSockets.push(wsA.ws, wsB.ws, wsC.ws);
 
-    wsA.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...pA.credentials }));
-    wsB.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...pB.credentials }));
-    wsC.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...pC.credentials }));
+    wsA.ws.send(JSON.stringify({ type: 'AUTH_ROOM', roomCode: code, wsTicket: pA.wsTicket }));
+    wsB.ws.send(JSON.stringify({ type: 'AUTH_ROOM', roomCode: code, wsTicket: pB.wsTicket }));
+    wsC.ws.send(JSON.stringify({ type: 'AUTH_ROOM', roomCode: code, wsTicket: pC.wsTicket }));
     await wsC.waitFor((m) => m.type === 'ROOM_STATE' && m.state.players.length === 3);
 
     wsB.ws.send(JSON.stringify({ type: 'SET_READY', ready: true }));
@@ -283,7 +283,16 @@ test('P1-2: traspaso determinista de host en FINISHED tras LEAVE_ROOM, protecciÃ
     // Host A reconnects cleanly
     const wsAReconnected = await connectWS(wsUrl);
     openSockets.push(wsAReconnected.ws);
-    wsAReconnected.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...pA.credentials }));
+    const pAReRes = await fetch(`${baseUrl}/api/rooms/${code}/session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        playerId: pA.credentials.playerId,
+        sessionToken: pA.credentials.sessionToken,
+      }),
+    });
+    const pARe = (await pAReRes.json()) as { wsTicket: string };
+    wsAReconnected.ws.send(JSON.stringify({ type: 'AUTH_ROOM', roomCode: code, wsTicket: pARe.wsTicket }));
     await wsB.waitFor(
       (m) =>
         m.type === 'ROOM_STATE' &&
@@ -461,7 +470,7 @@ test('P1-3: desempate prolongado reutiliza rebarajado de descartes y resuelve ag
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ nickname: 'Rei', avatarId: 'explorer', edition: 'manga' }),
     });
-    const p1 = (await r1.json()) as { credentials: SessionCredentials; state: RoomPublicState };
+    const p1 = (await r1.json()) as { credentials: SessionCredentials; state: RoomPublicState; wsTicket: string };
     const code = p1.credentials.roomCode;
 
     const r2 = await fetch(`${baseUrl}/api/rooms/${code}/join`, {
@@ -469,14 +478,14 @@ test('P1-3: desempate prolongado reutiliza rebarajado de descartes y resuelve ag
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ nickname: 'Shin', avatarId: 'scientist' }),
     });
-    const p2 = (await r2.json()) as { credentials: SessionCredentials; state: RoomPublicState };
+    const p2 = (await r2.json()) as { credentials: SessionCredentials; state: RoomPublicState; wsTicket: string };
 
     const ws1 = await connectWS(wsUrl);
     const ws2 = await connectWS(wsUrl);
     openSockets.push(ws1.ws, ws2.ws);
 
-    ws1.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...p1.credentials }));
-    ws2.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...p2.credentials }));
+    ws1.ws.send(JSON.stringify({ type: 'AUTH_ROOM', roomCode: code, wsTicket: p1.wsTicket }));
+    ws2.ws.send(JSON.stringify({ type: 'AUTH_ROOM', roomCode: code, wsTicket: p2.wsTicket }));
     await ws2.waitFor((m) => m.type === 'ROOM_STATE' && m.state.players.length === 2);
 
     ws2.ws.send(JSON.stringify({ type: 'SET_READY', ready: true }));

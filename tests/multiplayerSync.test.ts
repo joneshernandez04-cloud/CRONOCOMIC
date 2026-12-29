@@ -82,6 +82,7 @@ test('SincronizaciÃ³n multijugador real (3 clientes WS), concurrencia, reconexiÃ
     const created = (await createRes.json()) as {
       credentials: SessionCredentials;
       state: RoomPublicState;
+      wsTicket: string;
     };
     const roomCode = created.credentials.roomCode;
 
@@ -95,6 +96,7 @@ test('SincronizaciÃ³n multijugador real (3 clientes WS), concurrencia, reconexiÃ
     const joined2 = (await join2Res.json()) as {
       credentials: SessionCredentials;
       state: RoomPublicState;
+      wsTicket: string;
     };
 
     const join3Res = await fetch(`${baseUrl}/api/rooms/${roomCode}/join`, {
@@ -106,17 +108,18 @@ test('SincronizaciÃ³n multijugador real (3 clientes WS), concurrencia, reconexiÃ
     const joined3 = (await join3Res.json()) as {
       credentials: SessionCredentials;
       state: RoomPublicState;
+      wsTicket: string;
     };
 
-    // 3. All 3 authenticate over live WebSockets
+    // 3. All 3 authenticate over live WebSockets using single-use wsTicket
     const c1 = await connectWS(wsUrl);
     const c2 = await connectWS(wsUrl);
     const c3 = await connectWS(wsUrl);
     openSockets.push(c1.ws, c2.ws, c3.ws);
 
-    c1.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...created.credentials }));
-    c2.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...joined2.credentials }));
-    c3.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...joined3.credentials }));
+    c1.ws.send(JSON.stringify({ type: 'AUTH_ROOM', roomCode, wsTicket: created.wsTicket }));
+    c2.ws.send(JSON.stringify({ type: 'AUTH_ROOM', roomCode, wsTicket: joined2.wsTicket }));
+    c3.ws.send(JSON.stringify({ type: 'AUTH_ROOM', roomCode, wsTicket: joined3.wsTicket }));
 
     await c3.waitFor((m) => m.type === 'ROOM_STATE' && m.state.players.length === 3);
 
@@ -257,7 +260,18 @@ test('SincronizaciÃ³n multijugador real (3 clientes WS), concurrencia, reconexiÃ
 
     const c2Reconnected = await connectWS(wsUrl);
     openSockets.push(c2Reconnected.ws);
-    c2Reconnected.ws.send(JSON.stringify({ type: 'AUTH_ROOM', ...joined2.credentials }));
+    const reTicketRes = await fetch(`${baseUrl}/api/rooms/${roomCode}/session`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        playerId: joined2.credentials.playerId,
+        sessionToken: joined2.credentials.sessionToken,
+      }),
+    });
+    const reTicketData = (await reTicketRes.json()) as { wsTicket: string };
+    c2Reconnected.ws.send(
+      JSON.stringify({ type: 'AUTH_ROOM', roomCode, wsTicket: reTicketData.wsTicket })
+    );
 
     const afterReconnect = await c2Reconnected.waitFor(
       (m) =>

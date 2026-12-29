@@ -21,9 +21,7 @@ import {
   startGame,
 } from '../server/engine/gameEngine.ts';
 
-const ARTIFACT_ROOT = path.resolve(
-  '.aistudio/artifacts/brain/1d9bc257-c4d3-43dd-b154-4230fa3498ac'
-);
+const ARTIFACT_ROOT = path.resolve('tests/fixtures');
 const MANIFEST_35_PATH = path.join(
   ARTIFACT_ROOT,
   'classic_expansion_35/cronocomic_classic_expansion_35_manifest.json'

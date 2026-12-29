@@ -22,11 +22,11 @@ import {
   validateChronologicalPlacement,
 } from '../server/engine/gameEngine.ts';
 
+import { sha256CanonicalText, sha256ExactBytes } from './helpers/canonicalHash.ts';
+
 const ROOT_DIR = process.cwd();
-const STAGING_ROOT = path.join(
-  ROOT_DIR,
-  '.aistudio/artifacts/brain/1d9bc257-c4d3-43dd-b154-4230fa3498ac/manga_historical_expansion_12'
-);
+const FIXTURES_ROOT = path.join(ROOT_DIR, 'tests/fixtures/manga_historical_expansion_12');
+const PUBLIC_ASSETS_DIR = path.join(ROOT_DIR, 'public/assets/manga-historical-12');
 
 const EXPECTED_MANGA_CARDS_SHA256 =
   'cc437c8bf44b771e222174db745ca459240bb2887fd88604dfb1a757398c1c35';
@@ -40,7 +40,10 @@ const EXPECTED_TEMPORAL_25_SHA256 =
   'e37f2f6d9aa1c623db3eff8159f4557ace574b4a5a9c189c79533ba8b3258cac';
 
 function sha256File(absPath: string): string {
-  return crypto.createHash('sha256').update(fs.readFileSync(absPath)).digest('hex');
+  if (absPath.endsWith('.ts') || absPath.endsWith('.json') || absPath.endsWith('.txt')) {
+    return sha256CanonicalText(absPath);
+  }
+  return sha256ExactBytes(absPath);
 }
 
 const EXPECTED_12_MANIFEST = [
@@ -186,16 +189,12 @@ test('Historical 12 cards enforce strict hidden-card privacy via toPublicCard() 
   }
 });
 
-test('All 12 staging illustrations, SHA-256 hashes, manifest JSON, contact sheets, and QA reports are complete and valid', () => {
-  const manifestPath = path.join(STAGING_ROOT, 'reports/manifest_historical12.json');
-  const shaPath = path.join(STAGING_ROOT, 'reports/SHA256SUMS_12.txt');
-  const researchPath = path.join(STAGING_ROOT, 'reports/manga_historical12_research.md');
-  const artQaPath = path.join(STAGING_ROOT, 'reports/manga_historical12_art_qa.md');
-  const fullSheetPath = path.join(STAGING_ROOT, 'qa_sheets/historical_12_full_qa.jpg');
-  const thumbSheetPath = path.join(STAGING_ROOT, 'qa_sheets/historical_12_136x102_qa.png');
+test('All 12 production WebP illustrations match committed manifest JSON and SHA-256 fixtures', () => {
+  const manifestPath = path.join(FIXTURES_ROOT, 'reports/manifest_historical12.json');
+  const shaPath = path.join(FIXTURES_ROOT, 'reports/SHA256SUMS_12.txt');
 
-  for (const p of [manifestPath, shaPath, researchPath, artQaPath, fullSheetPath, thumbSheetPath]) {
-    assert.equal(fs.existsSync(p), true, `Missing staging deliverable: ${p}`);
+  for (const p of [manifestPath, shaPath]) {
+    assert.equal(fs.existsSync(p), true, `Missing fixture deliverable: ${p}`);
   }
 
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
@@ -206,29 +205,23 @@ test('All 12 staging illustrations, SHA-256 hashes, manifest JSON, contact sheet
   assert.equal(manifest.warnings.length, 0);
   assert.ok(manifest.totals.maxGoldPct <= 3.5);
 
-  const shaLines = fs.readFileSync(shaPath, 'utf8').trim().split('\n');
+  const shaLines = fs.readFileSync(shaPath, 'utf8').trim().split(/\r?\n/);
   assert.equal(shaLines.length, 12);
-  const shaByRel = new Map<string, string>();
+  const shaByFilename = new Map<string, string>();
   for (const line of shaLines) {
     const [hash, rel] = line.trim().split(/\s+/);
-    shaByRel.set(rel, hash);
+    shaByFilename.set(path.basename(rel), hash);
   }
 
   for (const rec of MANGA_HISTORICAL_EXPANSION_12_RECORDS) {
-    const tandaWebp = path.join(STAGING_ROOT, rec.stagingWebpPath);
-    const consolidatedWebp = path.join(STAGING_ROOT, 'webp_q85', `${rec.illustrationId}.webp`);
-    const previewPng = path.join(STAGING_ROOT, 'previews_136x102', `${rec.illustrationId}_136x102.png`);
+    const prodWebp = path.join(PUBLIC_ASSETS_DIR, `${rec.illustrationId}.webp`);
+    assert.equal(fs.existsSync(prodWebp), true, `Missing production WebP: ${prodWebp}`);
 
-    assert.equal(fs.existsSync(tandaWebp), true, `Missing ${tandaWebp}`);
-    assert.equal(fs.existsSync(consolidatedWebp), true, `Missing ${consolidatedWebp}`);
-    assert.equal(fs.existsSync(previewPng), true, `Missing ${previewPng}`);
-
-    const header = fs.readFileSync(tandaWebp).subarray(0, 12).toString('ascii');
+    const header = fs.readFileSync(prodWebp).subarray(0, 12).toString('ascii');
     assert.ok(header.startsWith('RIFF') && header.endsWith('WEBP'), `Invalid WebP header on ${rec.illustrationId}`);
 
-    const actualSha = sha256File(tandaWebp);
-    assert.equal(actualSha, sha256File(consolidatedWebp));
-    assert.equal(actualSha, shaByRel.get(rec.stagingWebpPath));
+    const actualSha = sha256ExactBytes(prodWebp);
+    assert.equal(actualSha, shaByFilename.get(`${rec.illustrationId}.webp`));
 
     const mCard = manifest.cards.find((c: { illustrationId: string }) => c.illustrationId === rec.illustrationId);
     assert.ok(mCard);

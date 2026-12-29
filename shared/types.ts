@@ -105,7 +105,6 @@ export interface PlayerPublicState {
   id: string;
   nickname: string;
   avatarId: AvatarId;
-  firebaseUid: string | null;
   ready: boolean;
   connected: boolean;
   eliminated: boolean;
@@ -160,8 +159,9 @@ export type ClientWSMessage =
   | {
       type: 'AUTH_ROOM';
       roomCode: string;
-      playerId: string;
-      sessionToken: string;
+      wsTicket?: string;
+      playerId?: string;
+      sessionToken?: string;
     }
   | {
       type: 'SET_READY';
